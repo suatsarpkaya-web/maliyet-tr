@@ -84,8 +84,7 @@ Proje Vercel, GitHub Pages ve Supabase üzerinde yayınlanmıştır:
 - [Supabase site yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 - [Supabase projesi](https://supabase.com/dashboard/project/qbuigwfbdflkgqeujhhp)
 
-Statik dosyalar public Storage bucket’ında tutulur; Edge Function dosyaları doğru `Content-Type` başlığıyla sunar.
-Vercel ve GitHub Pages sürümleri tamamen statik çalışır; Supabase bağlantısı bu site için zorunlu değildir.
+Vercel ve GitHub Pages statik uygulamayı yayınlar. Supabase site adresi ana Vercel adresine yönlendirme yapar; Supabase bağlantısı yalnızca isteğe bağlı hesap ve bulut yedeği özellikleri için gereklidir.
 
 ## Proje Yapısı
 

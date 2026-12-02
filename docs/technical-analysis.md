@@ -93,7 +93,9 @@ Kayıt silme
 - Vercel ve Supabase Edge Function yanıtlarına `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` ve `Permissions-Policy` başlıkları eklenir. GitHub Pages için referrer politikası HTML meta etiketiyle belirtilir.
 - Vercel dağıtım girdileri `.vercelignore` ile sınırlandırılır; Supabase CLI geçici dosyaları ve sunucu yapılandırması statik istemciye taşınmaz.
 - Supabase site adresi, Storage'ın HTML dosyalarını `text/plain` sunması nedeniyle ana Vercel adresine yönlendirilir; statik siteyi GitHub Pages ve Vercel yayınlar.
-- Canlıya alma sonrasında masaüstü/mobil görünümü, tarayıcı akışları, HTTPS yanıtları, güvenlik başlıkları ve RLS durumu yeniden doğrulanır.
+- Üç canlı adres HTTPS üzerinden 200 döndürür; GitHub Actions CI ve GitHub Pages dağıtımı başarılıdır. Vercel yanıtında ve Supabase yönlendirmesinde güvenlik başlıkları doğrulanır; yedek tablosunda RLS etkin ve dört kullanıcı politikası kurulu durumdadır.
+- Gerçek test hesabıyla giriş, sentetik veri yedekleme, okuma, geri yükleme, yedek silme ve çıkış akışı tarayıcıda denendi. Uzak yedek silindi, ayrılmış test origin'indeki sentetik yerel veri temizlendi.
+- Vercel üzerinden masaüstü ve 390 px mobil tarayıcı kontrolü yapıldı; Chart.js ve Supabase SDK yüklenir, konsol hatası ve yatay taşma görülmedi. Supabase site adresi Vercel'e bir yönlendirmede ulaşır.
 
 ## Sonraki fazlar
 
