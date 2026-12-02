@@ -1,4 +1,5 @@
 const projectRef = "qbuigwfbdflkgqeujhhp";
+const appUrl = "https://istanbul-butce.vercel.app/";
 const storageBase = `https://${projectRef}.supabase.co/storage/v1/object/public/site`;
 
 const contentTypes: Record<string, string> = {
@@ -19,24 +20,23 @@ Deno.serve(async (request) => {
   const url = new URL(request.url);
   let path = url.pathname.replace(/^\/site\/?/, "").replace(/^\/+/, "");
 
-  if (!path || path === "functions/v1/site" || path === "functions/v1/site/") {
-    const rootPath = url.pathname.replace(/\/+$/, "");
-    return new Response(null, {
-      status: 302,
-      headers: {
-        ...securityHeaders,
-        "cache-control": "no-store",
-        "location": new URL(`${rootPath}/index.html`, url.origin).toString(),
-      },
-    });
+  if (path === "functions/v1/site" || path === "functions/v1/site/") {
+    path = "";
   }
 
   if (path.startsWith("functions/v1/site/")) {
     path = path.replace(/^functions\/v1\/site\//, "");
   }
 
-  if (!path) {
-    path = "index.html";
+  if (!path || path === "index.html") {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        ...securityHeaders,
+        "cache-control": "no-store",
+        "location": appUrl,
+      },
+    });
   }
 
   const response = await fetch(`${storageBase}/${path}`);
@@ -51,8 +51,7 @@ Deno.serve(async (request) => {
   }
 
   const extension = path.substring(path.lastIndexOf(".")).toLowerCase();
-  const body = extension === ".html" ? await response.text() : response.body;
-  return new Response(body, {
+  return new Response(response.body, {
     status: response.status,
     headers: {
       "content-type": contentTypes[extension] || "application/octet-stream",

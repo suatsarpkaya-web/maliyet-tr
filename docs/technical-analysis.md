@@ -92,6 +92,7 @@ Kayıt silme
 - GitHub Actions, `main` dalına gönderim ve pull request'lerde birim testlerini ve JavaScript sözdizimi kontrollerini çalıştırır.
 - Vercel ve Supabase Edge Function yanıtlarına `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` ve `Permissions-Policy` başlıkları eklenir. GitHub Pages için referrer politikası HTML meta etiketiyle belirtilir.
 - Vercel dağıtım girdileri `.vercelignore` ile sınırlandırılır; Supabase CLI geçici dosyaları ve sunucu yapılandırması statik istemciye taşınmaz.
+- Supabase site adresi, Storage'ın HTML dosyalarını `text/plain` sunması nedeniyle ana Vercel adresine yönlendirilir; statik siteyi GitHub Pages ve Vercel yayınlar.
 - Canlıya alma sonrasında masaüstü/mobil görünümü, tarayıcı akışları, HTTPS yanıtları, güvenlik başlıkları ve RLS durumu yeniden doğrulanır.
 
 ## Sonraki fazlar

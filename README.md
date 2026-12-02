@@ -81,7 +81,7 @@ Proje Vercel, GitHub Pages ve Supabase üzerinde yayınlanmıştır:
 - [İstanbul Bütçe Vercel canlı site](https://istanbul-butce.vercel.app/)
 - [İstanbul Bütçe canlı site](https://suatsarpkaya-web.github.io/istanbul-butce/)
 - [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/istanbul-butce/index.html)
-- [Supabase yedek canlı site](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
+- [Supabase site yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 - [Supabase projesi](https://supabase.com/dashboard/project/qbuigwfbdflkgqeujhhp)
 
 Statik dosyalar public Storage bucket’ında tutulur; Edge Function dosyaları doğru `Content-Type` başlığıyla sunar.
@@ -149,13 +149,9 @@ Mevcut çalışma akışı ve faz notları için [teknik analiz](docs/technical-
 
 ## Dağıtım
 
-GitHub Pages `main` dalının kök dizininden, Vercel ise bağlı GitHub projesinden yayınlanır. Supabase statik site aynasını güncellemek için:
+GitHub Pages `main` dalının kök dizininden, Vercel ise bağlı GitHub projesinden yayınlanır. Supabase site adresi, HTML dosyalarını güvenli biçimde işleyebilmek için ana Vercel sitesine yönlendirme yapar. Yönlendirme hedefini değiştirmek gerekirse:
 
 ```bash
-supabase storage cp --remote --experimental --content-type "text/html; charset=utf-8" index.html ss:///site/index.html
-supabase storage cp --remote --experimental app.js ss:///site/app.js
-supabase storage cp --remote --experimental style.css ss:///site/style.css
-supabase storage cp --remote --experimental --recursive assets ss:///site
 supabase functions deploy site --use-api --no-verify-jwt
 ```
 
