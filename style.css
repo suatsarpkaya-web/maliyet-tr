@@ -1,0 +1,247 @@
+/* style.css — renk paleti: gri, kırmızı, siyah, beyaz */
+:root {
+    --siyah: #111111;
+    --koyu-gri: #262626;
+    --orta-gri: #52525b;
+    --acik-gri: #d4d4d8;
+    --cok-acik-gri: #f4f4f5;
+    --kirmizi: #c81e1e;
+    --koyu-kirmizi: #9b1c1c;
+    --beyaz: #ffffff;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--cok-acik-gri);
+    color: var(--siyah);
+}
+
+/* Hero */
+.hero-section {
+    background: linear-gradient(135deg, var(--siyah) 0%, var(--koyu-gri) 100%);
+    border-bottom: 4px solid var(--kirmizi);
+}
+
+.hero-section h1 {
+    letter-spacing: -1px;
+}
+
+/* Kartlar */
+.card {
+    border-radius: 0;
+    border: 1px solid var(--acik-gri);
+}
+
+.card-header {
+    border-radius: 0 !important;
+    border-bottom: 2px solid var(--kirmizi);
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+}
+
+.summary-card {
+    background: var(--beyaz);
+    border-left: 4px solid var(--siyah) !important;
+    transition: transform 0.15s ease;
+}
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Tablolar */
+.table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--orta-gri);
+    font-weight: 700;
+    border-bottom: 2px solid var(--acik-gri);
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.table input, .table select {
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: 0;
+    width: 100%;
+    font-size: 0.9rem;
+    transition: border 0.15s;
+}
+.table input:focus, .table select:focus {
+    border: 1px solid var(--kirmizi);
+    background: var(--beyaz);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(200, 30, 30, 0.1);
+}
+.table input.amount-input {
+    text-align: right;
+    font-weight: 600;
+}
+
+.btn-danger {
+    background-color: var(--kirmizi);
+    border-color: var(--kirmizi);
+}
+.btn-danger:hover {
+    background-color: var(--koyu-kirmizi);
+    border-color: var(--koyu-kirmizi);
+}
+
+.btn-outline-dark {
+    color: var(--siyah);
+    border-color: var(--siyah);
+}
+.btn-outline-dark:hover, .btn-outline-dark.active {
+    background-color: var(--siyah);
+    color: var(--beyaz);
+    border-color: var(--siyah);
+}
+
+.btn-dark {
+    background-color: var(--siyah);
+    border-color: var(--siyah);
+}
+
+/* Profil butonları */
+.profile-btn.active {
+    background-color: var(--siyah) !important;
+    color: var(--beyaz) !important;
+    border-color: var(--siyah) !important;
+}
+
+/* Net tasarruf renk durumu */
+.net-positive { color: #146c43 !important; }
+.net-negative { color: var(--kirmizi) !important; }
+
+/* Progress */
+.progress {
+    background-color: var(--acik-gri);
+    border-radius: 0;
+}
+.progress-bar {
+    border-radius: 0;
+    transition: width 0.4s ease;
+}
+
+/* Kategori payları */
+.category-share-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+}
+.category-share-row .bar-container {
+    flex: 1;
+    height: 18px;
+    background: var(--acik-gri);
+    position: relative;
+}
+.category-share-row .bar-fill {
+    height: 100%;
+    background: var(--siyah);
+    transition: width 0.3s ease;
+}
+.category-share-row .bar-fill.high {
+    background: var(--kirmizi);
+}
+.category-share-row .label {
+    width: 140px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.category-share-row .pct {
+    width: 55px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--orta-gri);
+}
+
+/* TÜİK kıyas */
+.comparison-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+}
+.comparison-row .cat-label {
+    width: 150px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.comparison-row .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.comparison-row .bar-user, .comparison-row .bar-ref {
+    height: 10px;
+    background: var(--acik-gri);
+    position: relative;
+}
+.comparison-row .bar-user .fill {
+    height: 100%;
+    background: var(--siyah);
+}
+.comparison-row .bar-ref .fill {
+    height: 100%;
+    background: var(--kirmizi);
+    opacity: 0.7;
+}
+.comparison-row .diff-badge {
+    width: 70px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+.diff-positive { color: #146c43; }
+.diff-negative { color: var(--kirmizi); }
+
+/* Blog kartları */
+.blog-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+    border-left: 4px solid var(--siyah) !important;
+}
+.blog-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    border-left-color: var(--kirmizi) !important;
+}
+.blog-card .badge {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+/* Modal */
+.modal-content {
+    border-radius: 0;
+    border: none;
+}
+.modal-header {
+    border-radius: 0;
+}
+
+/* Responsive düzeltmeler */
+@media (max-width: 768px) {
+    .category-share-row .label { width: 100px; font-size: 0.8rem; }
+    .comparison-row .cat-label { width: 100px; font-size: 0.75rem; }
+    .comparison-row .diff-badge { width: 55px; font-size: 0.7rem; }
+    .summary-card h3 { font-size: 1.2rem; }
+}
+
+/* Utility */
+.text-danger-custom { color: var(--kirmizi) !important; }
+.bg-black { background-color: var(--siyah) !important; }
+.border-dark-custom { border-color: var(--siyah) !important; }
