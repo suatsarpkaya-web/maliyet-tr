@@ -28,7 +28,13 @@ Deno.serve(async (request) => {
   if (!response.ok) {
     return new Response("Bulunamadı", {
       status: 404,
-      headers: { "content-type": "text/plain; charset=utf-8" },
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+      },
     });
   }
 
@@ -39,6 +45,10 @@ Deno.serve(async (request) => {
       "content-type": contentTypes[extension] || "application/octet-stream",
       "cache-control": "public, max-age=300",
       "access-control-allow-origin": "*",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": "camera=(), microphone=(), geolocation=()",
     },
   });
 });

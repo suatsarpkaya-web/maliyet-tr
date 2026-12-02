@@ -1,0 +1,7 @@
+.github
+.vercel
+docs
+supabase
+tests
+README.md
+package.json
