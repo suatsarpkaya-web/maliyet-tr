@@ -51,6 +51,15 @@ Alternatif olarak `index.html` dosyasını modern bir tarayıcıda doğrudan aç
 4. Özet kartlarını, kategori paylarını ve kıyas bölümünü anlık olarak inceleyin.
 5. 12 aylık tasarruf projeksiyonunu kullanarak birikim hedefinizi değerlendirin.
 
+## Canlı Yayın
+
+Proje Supabase Edge Functions ve Supabase Storage üzerinde yayınlanmıştır:
+
+- [İstanbul Bütçe canlı site](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
+- [Supabase projesi](https://supabase.com/dashboard/project/qbuigwfbdflkgqeujhhp)
+
+Statik dosyalar public Storage bucket’ında tutulur; Edge Function dosyaları doğru `Content-Type` başlığıyla sunar.
+
 ## Proje Yapısı
 
 ```text
