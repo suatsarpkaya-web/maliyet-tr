@@ -152,10 +152,10 @@ Mevcut çalışma akışı ve faz notları için [teknik analiz](docs/technical-
 GitHub Pages `main` dalının kök dizininden, Vercel ise bağlı GitHub projesinden yayınlanır. Supabase statik site aynasını güncellemek için:
 
 ```bash
-supabase storage cp --remote --experimental index.html ss:///site/index.html
+supabase storage cp --remote --experimental --content-type "text/html; charset=utf-8" index.html ss:///site/index.html
 supabase storage cp --remote --experimental app.js ss:///site/app.js
 supabase storage cp --remote --experimental style.css ss:///site/style.css
-supabase storage cp --remote --experimental --recursive assets ss:///site/assets
+supabase storage cp --remote --experimental --recursive assets ss:///site
 supabase functions deploy site --use-api --no-verify-jwt
 ```
 

@@ -8,12 +8,27 @@ const contentTypes: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
+const securityHeaders = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+};
+
 Deno.serve(async (request) => {
   const url = new URL(request.url);
   let path = url.pathname.replace(/^\/site\/?/, "").replace(/^\/+/, "");
 
-  if (!path || path === "functions/v1/site") {
-    path = "index.html";
+  if (!path || path === "functions/v1/site" || path === "functions/v1/site/") {
+    const rootPath = url.pathname.replace(/\/+$/, "");
+    return new Response(null, {
+      status: 302,
+      headers: {
+        ...securityHeaders,
+        "cache-control": "no-store",
+        "location": new URL(`${rootPath}/index.html`, url.origin).toString(),
+      },
+    });
   }
 
   if (path.startsWith("functions/v1/site/")) {
@@ -30,25 +45,20 @@ Deno.serve(async (request) => {
       status: 404,
       headers: {
         "content-type": "text/plain; charset=utf-8",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        ...securityHeaders,
       },
     });
   }
 
   const extension = path.substring(path.lastIndexOf(".")).toLowerCase();
-  return new Response(response.body, {
+  const body = extension === ".html" ? await response.text() : response.body;
+  return new Response(body, {
     status: response.status,
     headers: {
       "content-type": contentTypes[extension] || "application/octet-stream",
       "cache-control": "public, max-age=300",
       "access-control-allow-origin": "*",
-      "x-content-type-options": "nosniff",
-      "x-frame-options": "DENY",
-      "referrer-policy": "strict-origin-when-cross-origin",
-      "permissions-policy": "camera=(), microphone=(), geolocation=()",
+      ...securityHeaders,
     },
   });
 });
