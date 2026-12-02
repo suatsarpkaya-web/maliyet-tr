@@ -53,9 +53,11 @@ Alternatif olarak `index.html` dosyasını modern bir tarayıcıda doğrudan aç
 
 ## Canlı Yayın
 
-Proje Supabase Edge Functions ve Supabase Storage üzerinde yayınlanmıştır:
+Proje GitHub Pages ve Supabase üzerinde yayınlanmıştır:
 
-- [İstanbul Bütçe canlı site](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
+- [İstanbul Bütçe canlı site](https://suatsarpkaya-web.github.io/istanbul-butce/)
+- [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/istanbul-butce/index.html)
+- [Supabase yedek canlı site](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 - [Supabase projesi](https://supabase.com/dashboard/project/qbuigwfbdflkgqeujhhp)
 
 Statik dosyalar public Storage bucket’ında tutulur; Edge Function dosyaları doğru `Content-Type` başlığıyla sunar.
