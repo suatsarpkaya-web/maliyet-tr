@@ -94,7 +94,7 @@ Kayıt silme
 - Vercel dağıtım girdileri `.vercelignore` ile sınırlandırılır; Supabase CLI geçici dosyaları ve sunucu yapılandırması statik istemciye taşınmaz.
 - Supabase site adresi, Storage'ın HTML dosyalarını `text/plain` sunması nedeniyle ana Vercel adresine yönlendirilir; statik siteyi GitHub Pages ve Vercel yayınlar.
 - Üç canlı adres HTTPS üzerinden 200 döndürür; GitHub Actions CI ve GitHub Pages dağıtımı başarılıdır. Vercel yanıtında ve Supabase yönlendirmesinde güvenlik başlıkları doğrulanır; yedek tablosunda RLS etkin ve dört kullanıcı politikası kurulu durumdadır.
-- Gerçek test hesabıyla giriş, sentetik veri yedekleme, okuma, geri yükleme, yedek silme ve çıkış akışı tarayıcıda denendi. Uzak yedek silindi, ayrılmış test origin'indeki sentetik yerel veri temizlendi.
+- Gerçek test hesabıyla giriş, sentetik veri yedekleme, okuma, geri yükleme, yedek silme ve çıkış akışı tarayıcıda denendi. Uzak yedek silindi ve ayrılmış test origin'indeki yerel veri temizlendi. Çıkış sonrası yerel oturumun kaldırıldığı doğrulandı; tarayıcıda global `/logout` isteği `ERR_ABORTED` raporlandığı için sunucu tarafı token iptali ayrıca doğrulanamadı.
 - Vercel üzerinden masaüstü ve 390 px mobil tarayıcı kontrolü yapıldı; Chart.js ve Supabase SDK yüklenir, konsol hatası ve yatay taşma görülmedi. Supabase site adresi Vercel'e bir yönlendirmede ulaşır.
 
 ## Sonraki fazlar
