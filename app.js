@@ -41,7 +41,8 @@ let storageErrorMessage = "";
 let incomeChart = null;
 let expenseChart = null;
 const { calculateTotals } = window.BudgetCalculations;
-const { createMarkdown } = window.MaliyetReportExports;
+const { createMarkdown, createCombinedMarkdown } = window.MaliyetReportExports;
+let pendingReportType = null;
 
 function showStorageStatus(message, isError = false) {
     const status = document.getElementById("storageStatus");
@@ -540,12 +541,13 @@ function resetMonth() {
     showSessionStatus(`${formatMonth(selectedMonth)} temizlendi. Diğer aylar bu sekme açıkken korunur.`);
 }
 
-function getReportData() {
-    const incomes = getNamedItems(incomeItems);
-    const expenses = getNamedItems(expenseItems);
+function getReportData(month = selectedMonth) {
+    const data = getMonthData(month);
+    const incomes = getNamedItems(data.incomeItems);
+    const expenses = getNamedItems(data.expenseItems);
     return {
-        month: formatMonth(selectedMonth),
-        monthKey: selectedMonth,
+        month: formatMonth(month),
+        monthKey: month,
         generatedAt: new Intl.DateTimeFormat("tr-TR", {
             dateStyle: "medium",
             timeStyle: "short"
@@ -554,6 +556,14 @@ function getReportData() {
         expenseItems: expenses,
         totals: calculateTotals(incomes, expenses)
     };
+}
+
+function getCalculatedReportData() {
+    return Array.from(new Set([...Object.keys(monthlyData), selectedMonth]))
+        .filter(isValidMonth)
+        .sort()
+        .map(month => getReportData(month))
+        .filter(report => report.incomeItems.length > 0 || report.expenseItems.length > 0);
 }
 
 function downloadBlob(blob, filename) {
@@ -568,14 +578,21 @@ function downloadBlob(blob, filename) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function downloadMarkdownReport() {
+function downloadMarkdownReport(reports) {
     try {
-        const content = createMarkdown(getReportData(), formatMoney);
+        const isMultiMonth = reports.length > 1;
+        const content = isMultiMonth
+            ? createCombinedMarkdown(reports, formatMoney)
+            : createMarkdown(reports[0], formatMoney);
         downloadBlob(
             new Blob(["\uFEFF", content], { type: "text/markdown;charset=utf-8" }),
-            `maliyet-tr-${selectedMonth}.md`
+            isMultiMonth
+                ? "maliyet-tr-tum-hesaplanan-aylar.md"
+                : `maliyet-tr-${reports[0].monthKey}.md`
         );
-        document.getElementById("downloadHint").textContent = "Markdown raporu indirildi.";
+        document.getElementById("downloadHint").textContent = isMultiMonth
+            ? `${reports.length} aylık Markdown raporu indirildi.`
+            : `${reports[0].month} Markdown raporu indirildi.`;
     } catch (error) {
         document.getElementById("downloadHint").textContent = error.message;
     }
@@ -648,6 +665,11 @@ function drawReportColumn(context, x, y, width, title, items, total, color) {
     return height;
 }
 
+function getReportCanvasHeight(report) {
+    const rowCount = Math.max(report.incomeItems.length, report.expenseItems.length, 1);
+    return 390 + 100 + rowCount * 62 + 92;
+}
+
 function createReportCanvas(report) {
     const width = 1600;
     const rowCount = Math.max(report.incomeItems.length, report.expenseItems.length, 1);
@@ -655,7 +677,7 @@ function createReportCanvas(report) {
     const columnHeight = 100 + rowCount * 62;
     const canvas = document.createElement("canvas");
     canvas.width = width;
-    canvas.height = columnY + columnHeight + 92;
+    canvas.height = getReportCanvasHeight(report);
     const context = canvas.getContext("2d");
     const margin = 72;
     const gap = 28;
@@ -708,28 +730,147 @@ function createReportCanvas(report) {
     return canvas;
 }
 
-function downloadPngReport() {
+function createCombinedReportCanvas(reports) {
+    const reportHeights = reports.map(getReportCanvasHeight);
+    const naturalHeight = reportHeights.reduce((height, reportHeight) => height + reportHeight, 0);
+    const scale = Math.min(0.75, 24000 / naturalHeight, Math.sqrt(30000000 / (1600 * naturalHeight)));
+    if (scale < 0.45) {
+        throw new Error("Tüm ayları tek PNG dosyasına sığdırmak mümkün değil. Bu rapor için PDF veya Markdown seçin.");
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(1600 * scale);
+    canvas.height = Math.round(naturalHeight * scale);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("PNG raporu için görsel alanı oluşturulamadı.");
+
+    let naturalY = 0;
+    let y = 0;
+    reports.forEach((report, index) => {
+        const monthCanvas = createReportCanvas(report);
+        naturalY += reportHeights[index];
+        const nextY = Math.round(naturalY * scale);
+        const height = nextY - y;
+        context.drawImage(monthCanvas, 0, y, canvas.width, height);
+        y = nextY;
+        monthCanvas.width = 0;
+        monthCanvas.height = 0;
+    });
+
+    return canvas;
+}
+
+function downloadPngReport(reports) {
     try {
-        const canvas = createReportCanvas(getReportData());
+        const isMultiMonth = reports.length > 1;
+        const canvas = isMultiMonth
+            ? createCombinedReportCanvas(reports)
+            : createReportCanvas(reports[0]);
         canvas.toBlob(blob => {
             if (!blob) {
                 document.getElementById("downloadHint").textContent = "PNG raporu oluşturulamadı. Lütfen tekrar deneyin.";
                 return;
             }
-            downloadBlob(blob, `maliyet-tr-${selectedMonth}.png`);
-            document.getElementById("downloadHint").textContent = "PNG raporu indirildi.";
+            downloadBlob(
+                blob,
+                isMultiMonth
+                    ? "maliyet-tr-tum-hesaplanan-aylar.png"
+                    : `maliyet-tr-${reports[0].monthKey}.png`
+            );
+            document.getElementById("downloadHint").textContent = isMultiMonth
+                ? `${reports.length} aylık PNG raporu indirildi.`
+                : `${reports[0].month} PNG raporu indirildi.`;
         }, "image/png");
     } catch (error) {
         document.getElementById("downloadHint").textContent = error.message;
     }
 }
 
-function printPdfReport() {
+function createPrintableReport(report) {
+    const formatRows = (items, total) => items.length
+        ? items.map(item => {
+            const share = total > 0 ? (item.amount / total) * 100 : 0;
+            return `<tr><td>${escapeHtml(item.name)}</td><td>${formatMoney(item.amount)}</td><td>%${share.toFixed(1)}</td></tr>`;
+        }).join("")
+        : '<tr><td colspan="3">Bu ay kalem girilmedi.</td></tr>';
+
+    return `<article class="print-month-report">
+        <h1>Maliyet-TR — ${escapeHtml(report.month)}</h1>
+        <p>Oluşturulma: ${escapeHtml(report.generatedAt)}</p>
+        <div class="print-month-summary">
+            <div><strong>TOPLAM GELİR</strong><span>${formatMoney(report.totals.income)}</span></div>
+            <div><strong>TOPLAM GİDER</strong><span>${formatMoney(report.totals.expense)}</span></div>
+            <div><strong>NET FARK</strong><span>${formatMoney(report.totals.net)}</span></div>
+        </div>
+        <h2>Gelir kalemleri</h2>
+        <table><thead><tr><th>Kalem adı</th><th>Tutar</th><th>Pay</th></tr></thead><tbody>${formatRows(report.incomeItems, report.totals.income)}</tbody></table>
+        <h2>Gider kalemleri</h2>
+        <table><thead><tr><th>Kalem adı</th><th>Tutar</th><th>Pay</th></tr></thead><tbody>${formatRows(report.expenseItems, report.totals.expense)}</tbody></table>
+    </article>`;
+}
+
+function printPdfReport(reports) {
+    const isMultiMonth = reports.length > 1;
     const originalTitle = document.title;
-    document.title = `Maliyet-TR-${selectedMonth}-rapor`;
-    document.getElementById("downloadHint").textContent = "Yazdır penceresinde hedef olarak PDF kaydet seçeneğini seç.";
-    window.print();
+    const printContainer = document.getElementById("multiMonthPrintReports");
+    document.title = isMultiMonth
+        ? "Maliyet-TR-tum-hesaplanan-aylar-rapor"
+        : `Maliyet-TR-${reports[0].monthKey}-rapor`;
+    document.getElementById("downloadHint").textContent = isMultiMonth
+        ? "Tüm hesaplanan aylar yazdırma penceresinde açıldı. PDF olarak kaydedebilirsiniz."
+        : "Yazdır penceresinde hedef olarak PDF kaydet seçeneğini seç.";
+
+    if (isMultiMonth) {
+        printContainer.innerHTML = reports.map(createPrintableReport).join("");
+        printContainer.hidden = false;
+        document.body.classList.add("multi-month-printing");
+    }
+
+    try {
+        window.print();
+    } finally {
+        if (isMultiMonth) {
+            printContainer.hidden = true;
+            printContainer.replaceChildren();
+            document.body.classList.remove("multi-month-printing");
+        }
+    }
     window.setTimeout(() => { document.title = originalTitle; }, 1000);
+}
+
+function performReportDownload(type, reports) {
+    if (type === "markdown") downloadMarkdownReport(reports);
+    else if (type === "pdf") printPdfReport(reports);
+    else if (type === "png") downloadPngReport(reports);
+}
+
+function requestReportDownload(type) {
+    const reports = getCalculatedReportData();
+    if (reports.length < 2) {
+        performReportDownload(type, [getReportData()]);
+        return;
+    }
+
+    pendingReportType = type;
+    document.getElementById("reportScopeDescription").textContent =
+        `${reports.length} ayda hesap verisi bulundu. İndirmek istediğiniz kapsamı seçin.`;
+    document.getElementById("downloadCurrentScopeBtn").textContent =
+        `Sadece ${formatMonth(selectedMonth)}`;
+    document.getElementById("downloadAllScopeBtn").textContent =
+        `Bütün hesaplanan aylar (${reports.length})`;
+    document.getElementById("reportScopeDialog").showModal();
+}
+
+function chooseReportScope(scope) {
+    const type = pendingReportType;
+    pendingReportType = null;
+    document.getElementById("reportScopeDialog").close();
+    if (!type) return;
+
+    const reports = scope === "all"
+        ? getCalculatedReportData()
+        : [getReportData()];
+    performReportDownload(type, reports);
 }
 
 function bindEvents() {
@@ -779,9 +920,19 @@ function bindEvents() {
         if (button) switchMonth(button.dataset.month);
     });
 
-    document.getElementById("downloadMarkdownBtn").addEventListener("click", downloadMarkdownReport);
-    document.getElementById("downloadPdfBtn").addEventListener("click", printPdfReport);
-    document.getElementById("downloadPngBtn").addEventListener("click", downloadPngReport);
+    document.getElementById("downloadMarkdownBtn").addEventListener("click", () => requestReportDownload("markdown"));
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => requestReportDownload("pdf"));
+    document.getElementById("downloadPngBtn").addEventListener("click", () => requestReportDownload("png"));
+    document.getElementById("downloadCurrentScopeBtn").addEventListener("click", () => chooseReportScope("current"));
+    document.getElementById("downloadAllScopeBtn").addEventListener("click", () => chooseReportScope("all"));
+    document.getElementById("cancelReportScopeBtn").addEventListener("click", () => {
+        document.getElementById("reportScopeDialog").close();
+    });
+    const reportScopeDialog = document.getElementById("reportScopeDialog");
+    reportScopeDialog.addEventListener("close", () => { pendingReportType = null; });
+    reportScopeDialog.addEventListener("click", event => {
+        if (event.target === reportScopeDialog) reportScopeDialog.close();
+    });
 
     bindList("income");
     bindList("expense");

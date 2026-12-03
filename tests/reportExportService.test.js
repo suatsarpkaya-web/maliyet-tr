@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createMarkdown } = require("../assets/js/services/reportExportService.js");
+const { createMarkdown, createCombinedMarkdown } = require("../assets/js/services/reportExportService.js");
 
 const formatMoney = amount => `${amount.toFixed(2)} ₺`;
 
@@ -32,6 +32,28 @@ test("escapes Markdown table delimiters and labels empty sections", () => {
     assert.match(markdown, /_Kalem girilmedi_/);
 });
 
+test("combines reports for multiple months into one Markdown document", () => {
+    const markdown = createCombinedMarkdown([
+        {
+            month: "Ocak 2027",
+            totals: { income: 1000, expense: 400, net: 600 },
+            incomeItems: [{ name: "Satış", amount: 1000 }],
+            expenseItems: [{ name: "Malzeme", amount: 400 }]
+        },
+        {
+            month: "Şubat 2027",
+            totals: { income: 1500, expense: 500, net: 1000 },
+            incomeItems: [{ name: "Satış", amount: 1500 }],
+            expenseItems: [{ name: "Kira", amount: 500 }]
+        }
+    ], formatMoney);
+
+    assert.match(markdown, /Maliyet-TR — Ocak 2027/);
+    assert.match(markdown, /Maliyet-TR — Şubat 2027/);
+    assert.match(markdown, /---\n\n# Maliyet-TR/);
+});
+
 test("rejects malformed report data instead of creating a success-shaped file", () => {
     assert.throws(() => createMarkdown({ month: "Ocak 2027" }, formatMoney), /veriler eksik/);
+    assert.throws(() => createCombinedMarkdown([], formatMoney), /en az bir ay gerekli/);
 });

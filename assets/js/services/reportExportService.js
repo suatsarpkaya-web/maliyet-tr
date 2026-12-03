@@ -64,5 +64,14 @@
         ].join("\n");
     }
 
-    return { createMarkdown };
+    function createCombinedMarkdown(reports, formatMoney) {
+        if (!Array.isArray(reports) || reports.length === 0) {
+            throw new Error("Birleşik Markdown raporu için en az bir ay gerekli.");
+        }
+        return reports
+            .map(report => createMarkdown(report, formatMoney))
+            .join("\n\n---\n\n");
+    }
+
+    return { createMarkdown, createCombinedMarkdown };
 }));

@@ -12,6 +12,7 @@ Maliyet-TR; inşaat, ev, malzeme, üretim ve benzeri işler için esnek bir geli
 - Gelirler ve giderler adlarıyla ayrı ayrı yatay grafiklerde, tutar ve toplam içindeki paylarıyla rapor tablolarında gösterilir.
 - Seçilen yılın 12 aylık gelir, gider ve net fark özeti; satıra tıklayarak aya geçiş.
 - Hesap, e-posta veya şifre gerektirmeden Markdown (`.md`), PDF (tarayıcı yazdır penceresi) ve PNG rapor indirme.
+- Birden fazla ayda hesap verisi varsa, rapor indirmeden önce seçili ay veya bütün hesaplanan aylar kapsamını seçme.
 - Aylık maliyet verileri ve raporlar yalnızca tarayıcıda işlenir; sunucuya veya Supabase'e gönderilmez.
 - Eski İstanbul Bütçe kaydı ve Supabase yedekleri yeni uygulama tarafından okunmaz, taşınmaz veya silinmez.
 - Duyarlı masaüstü ve mobil arayüz.
@@ -31,7 +32,7 @@ Tarayıcıda `http://localhost:4173` adresini açın. Grafik için Chart.js CDN 
 1. Dönem seçiciyi açıp ay ve yılı seçin; kalem simgesinden ay/yılı elle de girebilirsiniz. Aylar arasında geçiş yaparken hesaplar sekme açık olduğu sürece korunur.
 2. Gelir ve gider satırlarına kalem adını ve tutarı girin; listenin hemen altındaki düğmeyle yeni satır ekleyin.
 3. Rapor bölümünde toplamları, ayrı isimli grafikleri, kalemlerin payını ve 12 aylık özeti inceleyin.
-4. MD veya PNG raporunu doğrudan indirin. PDF için yazdır penceresinde **PDF olarak kaydet** seçeneğini kullanın. Hesap açma veya giriş yapma gerekmez.
+4. MD, PDF veya PNG raporunu indirin. Birden fazla ayda veri varsa seçili ayı ya da bütün hesaplanan ayları seçin. PDF için yazdır penceresinde **PDF olarak kaydet** seçeneğini kullanın. Hesap açma veya giriş yapma gerekmez.
 
 Kalem adları sabit kategorilere bağlı değildir. Örneğin “Daire satışı”, “Beton”, “İşçilik”, “Pasta satışı” veya “Un ve malzeme” yazabilirsiniz.
 
@@ -46,7 +47,7 @@ Hesap oluşturma, giriş, e-posta veya şifre adımı yoktur. Gelir-gider verile
 - [Maliyet-TR — Vercel](https://maliyet-tr.vercel.app/)
 - [Maliyet-TR — GitHub Pages](https://suatsarpkaya-web.github.io/maliyet-tr/)
 - [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/maliyet-tr/index.html)
-- [Supabase eski adres yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
+- [Maliyet-TR — Supabase eski adres yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 
 GitHub deposu ve Vercel projesi `maliyet-tr` olarak adlandırılmıştır.
 

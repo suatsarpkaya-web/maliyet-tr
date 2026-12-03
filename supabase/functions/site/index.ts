@@ -1,5 +1,5 @@
 const projectRef = "qbuigwfbdflkgqeujhhp";
-const appUrl = "https://istanbul-butce.vercel.app/";
+const appUrl = "https://maliyet-tr.vercel.app/";
 const storageBase = `https://${projectRef}.supabase.co/storage/v1/object/public/site`;
 
 const contentTypes: Record<string, string> = {

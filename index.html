@@ -261,7 +261,7 @@
                         <div>
                             <span class="summary-label">RAPORU DIŞA AKTAR</span>
                             <h3 id="downloadHeading">İndirilebilir raporlar</h3>
-                            <p>MD, PDF veya PNG raporu indirmek için hesap gerekmez. Rapor bu cihazda oluşturulur.</p>
+                            <p>MD, PDF veya PNG raporu indirmek için hesap gerekmez. Birden fazla ayda veri varsa rapor kapsamını seçebilirsin.</p>
                         </div>
                         <div class="download-buttons">
                             <button type="button" id="downloadMarkdownBtn">MD indir</button>
@@ -274,6 +274,20 @@
             </div>
         </section>
     </main>
+
+    <dialog class="report-scope-dialog" id="reportScopeDialog" aria-labelledby="reportScopeHeading">
+        <div class="report-scope-content">
+            <p class="eyebrow section-eyebrow">RAPOR KAPSAMI</p>
+            <h2 id="reportScopeHeading">Rapor için ayları seç</h2>
+            <p id="reportScopeDescription">Raporu hangi dönem için hazırlayalım?</p>
+            <div class="report-scope-options">
+                <button type="button" class="report-scope-button" id="downloadCurrentScopeBtn"></button>
+                <button type="button" class="report-scope-button report-scope-all" id="downloadAllScopeBtn"></button>
+            </div>
+            <button type="button" class="report-scope-cancel" id="cancelReportScopeBtn">Vazgeç</button>
+        </div>
+    </dialog>
+    <section class="multi-month-print" id="multiMonthPrintReports" aria-label="Çok aylı rapor" hidden></section>
 
     <footer class="site-footer">
         <div class="footer-inner">
