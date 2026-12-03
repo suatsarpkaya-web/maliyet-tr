@@ -6,7 +6,7 @@ Maliyet-TR; inşaat, ev, malzeme, üretim ve benzeri işler için esnek bir geli
 
 ## Özellikler
 
-- Her ay için birbirinden bağımsız gelir ve gider hesapları; geçmiş aylar sonradan düzenlenebilir.
+- Sekme açıkken her ay için birbirinden bağımsız gelir ve gider hesapları; geçmiş aylar arasında geçiş yapılabilir.
 - Ay başına en fazla 30 gelir ve 30 gider kalemi; ilk satır hazırdır ve ekleme düğmesi listenin hemen altındadır.
 - Gelir ve gider toplamı, net fark ve otomatik değerlendirme anında güncellenir.
 - Gelirler ve giderler adlarıyla ayrı ayrı yatay grafiklerde, tutar ve toplam içindeki paylarıyla rapor tablolarında gösterilir.
@@ -28,7 +28,7 @@ Tarayıcıda `http://localhost:4173` adresini açın. Grafik için Chart.js CDN 
 
 ## Kullanım
 
-1. Dönem seçiciyi açıp ay ve yılı seçin; kalem simgesinden ay/yılı elle de girebilirsiniz. Geçmiş ayların kayıtları ayrı saklanır.
+1. Dönem seçiciyi açıp ay ve yılı seçin; kalem simgesinden ay/yılı elle de girebilirsiniz. Aylar arasında geçiş yaparken hesaplar sekme açık olduğu sürece korunur.
 2. Gelir ve gider satırlarına kalem adını ve tutarı girin; listenin hemen altındaki düğmeyle yeni satır ekleyin.
 3. Rapor bölümünde toplamları, ayrı isimli grafikleri, kalemlerin payını ve 12 aylık özeti inceleyin.
 4. MD veya PNG raporunu doğrudan indirin. PDF için yazdır penceresinde **PDF olarak kaydet** seçeneğini kullanın. Hesap açma veya giriş yapma gerekmez.
@@ -37,9 +37,9 @@ Kalem adları sabit kategorilere bağlı değildir. Örneğin “Daire satışı
 
 ## Veri ve gizlilik
 
-Yeni hesap, tarayıcıdaki `maliyet-tr-data` alanında `YYYY-MM` ay anahtarlarıyla saklanır. Önceki sürümün Maliyet-TR kayıtları açılışta geçerli aya taşınır. İstanbul Bütçe'ye ait `istanbul-butce-data` alanı ve varsa eski Supabase yedekleri korunur; bu uygulama bunları kullanmaz.
+Gelir-gider verileri yalnızca açık sayfanın belleğinde tutulur; sayfa yenilenince veya kapatılınca sıfırlanır. Önceki sürümün Maliyet-TR kayıtları açılışta temizlenir. İstanbul Bütçe'ye ait `istanbul-butce-data` alanı ve varsa eski Supabase yedekleri korunur; bu uygulama bunları kullanmaz.
 
-Hesap oluşturma, giriş, e-posta veya şifre adımı yoktur. Gelir-gider verileri ve rapor içeriği bu tarayıcıda işlenir; Supabase'e veya uygulama sunucusuna gönderilmez. Tarayıcı verileri şifreli değildir; aynı tarayıcı profiline erişebilen kişiler yerel kayıtlara erişebilir. Cihaz veya tarayıcı değiştirildiğinde yerel hesaplar kendiliğinden taşınmaz.
+Hesap oluşturma, giriş, e-posta veya şifre adımı yoktur. Gelir-gider verileri ve rapor içeriği bu sekmede işlenir; Supabase'e veya uygulama sunucusuna gönderilmez. Yenilemeden önce raporu indirin; yenileme veya sekmeyi kapatma hesapları temizler.
 
 ## Canlı yayın
 

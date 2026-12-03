@@ -37,7 +37,7 @@ let manualPickerMode = false;
 let monthlyData = Object.create(null);
 let incomeItems = [createEmptyItem()];
 let expenseItems = [createEmptyItem()];
-let storageWritable = true;
+let storageErrorMessage = "";
 let incomeChart = null;
 let expenseChart = null;
 const { calculateTotals } = window.BudgetCalculations;
@@ -47,6 +47,10 @@ function showStorageStatus(message, isError = false) {
     const status = document.getElementById("storageStatus");
     status.textContent = message;
     status.classList.toggle("status-error", isError);
+}
+
+function showSessionStatus(message) {
+    showStorageStatus(storageErrorMessage || message, Boolean(storageErrorMessage));
 }
 
 function getItems(type) {
@@ -98,29 +102,13 @@ function renderRows(type) {
     document.getElementById(type === "income" ? "addIncomeBtn" : "addExpenseBtn").disabled = items.length >= MAX_ITEMS;
 }
 
-function persistState() {
-    if (!storageWritable) {
-        showStorageStatus("Önceki kayıt okunamadı; kayıt korunuyor ve değişiklikler kaydedilmedi.", true);
-        return false;
-    }
-
+function saveSessionState() {
     monthlyData[selectedMonth] = {
         incomeItems: incomeItems.map(item => ({ ...item })),
         expenseItems: expenseItems.map(item => ({ ...item }))
     };
 
-    try {
-        window.MaliyetStorage.save({
-            schemaVersion: 2,
-            selectedMonth,
-            months: monthlyData
-        });
-        showStorageStatus("Değişikliklerin bu tarayıcıya otomatik kaydedildi.");
-        return true;
-    } catch (error) {
-        showStorageStatus(error.message, true);
-        return false;
-    }
+    showSessionStatus("Değerler sekme açıkken korunur; sayfayı yenileyince sıfırlanır.");
 }
 
 function getMonthData(month) {
@@ -476,7 +464,7 @@ function addItem(type) {
     if (items.length >= MAX_ITEMS) return;
     items.push(createEmptyItem());
     renderRows(type);
-    persistState();
+    saveSessionState();
     updateReport();
     document.querySelector(`#${type}Body [data-index="${items.length - 1}"][data-field="name"]`).focus();
 }
@@ -500,7 +488,7 @@ function bindList(type) {
             item.amount = amount;
         }
 
-        persistState();
+        saveSessionState();
         updateReport();
     });
 
@@ -512,7 +500,7 @@ function bindList(type) {
         items.splice(Number(button.dataset.index), 1);
         if (items.length === 0) items.push(createEmptyItem());
         renderRows(type);
-        persistState();
+        saveSessionState();
         updateReport();
     });
 }
@@ -528,7 +516,7 @@ function switchMonth(month) {
         return;
     }
 
-    persistState();
+    saveSessionState();
     selectedMonth = month;
     const data = monthlyData[month];
     incomeItems = copyOrCreateItems(data && data.incomeItems);
@@ -536,19 +524,20 @@ function switchMonth(month) {
     renderRows("income");
     renderRows("expense");
     updateReport();
-    if (persistState()) showStorageStatus(`${formatMonth(month)} hesabı açıldı ve bu tarayıcıya kaydedildi.`);
+    saveSessionState();
+    showSessionStatus(`${formatMonth(month)} hesabı açıldı. Değerler yenilemeye kadar korunur.`);
 }
 
 function resetMonth() {
-    if (!window.confirm(`${formatMonth(selectedMonth)} gelir ve gider kalemleri temizlensin mi? Diğer aylar korunur.`)) return;
+    if (!window.confirm(`${formatMonth(selectedMonth)} gelir ve gider kalemleri temizlensin mi? Diğer aylar bu sekme açıkken korunur.`)) return;
     incomeItems = [createEmptyItem()];
     expenseItems = [createEmptyItem()];
     delete monthlyData[selectedMonth];
     renderRows("income");
     renderRows("expense");
-    const saved = persistState();
+    saveSessionState();
     updateReport();
-    if (saved) showStorageStatus(`${formatMonth(selectedMonth)} temizlendi. Diğer ayların kayıtları korundu.`);
+    showSessionStatus(`${formatMonth(selectedMonth)} temizlendi. Diğer aylar bu sekme açıkken korunur.`);
 }
 
 function getReportData() {
@@ -799,19 +788,10 @@ function bindEvents() {
 }
 
 function initializeApp() {
-    let saved = null;
     try {
-        saved = window.MaliyetStorage.load();
-        if (saved) {
-            selectedMonth = saved.selectedMonth;
-            monthlyData = saved.months;
-            const data = monthlyData[selectedMonth];
-            incomeItems = copyOrCreateItems(data && data.incomeItems);
-            expenseItems = copyOrCreateItems(data && data.expenseItems);
-        }
+        window.MaliyetStorage.clear();
     } catch (error) {
-        storageWritable = false;
-        showStorageStatus(`${error.message} Eski İstanbul Bütçe kayıtları korunuyor.`, true);
+        storageErrorMessage = error.message;
     }
 
     initializeMonthPicker();
@@ -819,7 +799,7 @@ function initializeApp() {
     renderRows("expense");
     bindEvents();
     updateReport();
-    if (saved && saved.needsMigration) persistState();
+    showSessionStatus("Değerler sekme açıkken korunur; sayfayı yenileyince sıfırlanır.");
     document.getElementById("downloadHint").textContent =
         "Raporları hesap oluşturmadan indirebilirsin. PDF için yazdır penceresinde “PDF olarak kaydet” seç.";
 }
