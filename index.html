@@ -51,16 +51,53 @@
                     <h2 id="monthHeading">Hangi ayı hesaplıyorsun?</h2>
                     <p>Her ayın hesabı ayrı saklanır. Geçmiş bir ayı, örneğin aralık ayını ocakta da düzenleyebilirsin.</p>
                 </div>
-                <div class="month-picker">
-                    <button class="month-arrow" type="button" id="previousMonthBtn" aria-label="Önceki ay">←</button>
-                    <label for="monthNamePicker">Hesaplanan ay</label>
-                    <div class="month-picker-fields">
-                        <input id="monthNamePicker" type="text" list="monthOptions" placeholder="Ay" autocomplete="off" aria-label="Ay">
-                        <datalist id="monthOptions"></datalist>
-                        <input id="yearPicker" type="text" list="yearOptions" placeholder="Yıl" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="Yıl">
-                        <datalist id="yearOptions"></datalist>
+                <div class="month-picker" id="monthPicker">
+                    <button class="month-picker-trigger" type="button" id="monthPickerTrigger"
+                        aria-haspopup="dialog" aria-controls="monthPickerPopover" aria-expanded="false">
+                        <span class="month-picker-trigger-label">Hesaplanan ay</span>
+                        <span class="month-picker-trigger-value" id="monthPickerValue"></span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+                    </button>
+                    <div class="month-picker-popover" id="monthPickerPopover" role="dialog"
+                        aria-labelledby="monthPickerPreview" hidden>
+                        <div class="month-picker-header">
+                            <div>
+                                <span>AY SEÇİN</span>
+                                <h3 id="monthPickerPreview"></h3>
+                            </div>
+                            <button class="month-picker-edit" type="button" id="toggleManualPicker"
+                                aria-label="Elle ay ve yıl gir" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m14 5 5 5M4 20l4.2-.9L19 8.3 15.7 5 4.9 15.8 4 20Z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="month-picker-body">
+                            <div id="monthPickerBrowse">
+                                <div class="month-picker-navigation">
+                                    <label class="visually-hidden" for="pickerYear">Yıl</label>
+                                    <select id="pickerYear" aria-label="Yıl"></select>
+                                    <button class="month-picker-arrow" type="button" id="pickerPreviousMonthBtn" aria-label="Önceki ay">‹</button>
+                                    <button class="month-picker-arrow" type="button" id="pickerNextMonthBtn" aria-label="Sonraki ay">›</button>
+                                </div>
+                                <div class="month-grid" id="monthGrid" role="group" aria-label="Ay seçimi"></div>
+                            </div>
+                            <div class="month-picker-manual" id="monthPickerManual" hidden>
+                                <label for="manualMonthPicker">Ay</label>
+                                <input id="manualMonthPicker" type="text" list="monthOptions" placeholder="Ay adı" autocomplete="off">
+                                <datalist id="monthOptions"></datalist>
+                                <label for="manualYearPicker">Yıl</label>
+                                <input id="manualYearPicker" type="text" list="yearOptions" placeholder="YYYY"
+                                    inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
+                                <datalist id="yearOptions"></datalist>
+                            </div>
+                            <p class="month-picker-error" id="monthPickerError" role="status" aria-live="polite"></p>
+                        </div>
+                        <div class="month-picker-footer">
+                            <button type="button" id="cancelMonthPickerBtn">İPTAL</button>
+                            <button type="button" id="confirmMonthPickerBtn">TAMAM</button>
+                        </div>
                     </div>
-                    <button class="month-arrow" type="button" id="nextMonthBtn" aria-label="Sonraki ay">→</button>
                 </div>
             </div>
         </section>

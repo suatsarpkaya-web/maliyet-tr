@@ -32,6 +32,8 @@ const escapeHtml = value => String(value)
     .replace(/'/g, "&#039;");
 
 let selectedMonth = getCurrentMonth();
+let draftPickerMonth = selectedMonth;
+let manualPickerMode = false;
 let monthlyData = Object.create(null);
 let incomeItems = [createEmptyItem()];
 let expenseItems = [createEmptyItem()];
@@ -160,30 +162,140 @@ function initializeMonthPicker() {
     });
 
     const yearOptions = document.getElementById("yearOptions");
+    const pickerYear = document.getElementById("pickerYear");
     for (let year = MIN_MONTH_YEAR; year <= MAX_MONTH_YEAR; year += 1) {
-        const option = document.createElement("option");
-        option.value = String(year);
-        yearOptions.appendChild(option);
+        const yearValue = String(year);
+        const datalistOption = document.createElement("option");
+        datalistOption.value = yearValue;
+        yearOptions.appendChild(datalistOption);
+        const selectOption = document.createElement("option");
+        selectOption.value = yearValue;
+        selectOption.textContent = yearValue;
+        pickerYear.appendChild(selectOption);
     }
+
+    const monthGrid = document.getElementById("monthGrid");
+    MONTH_NAMES.forEach((name, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "month-option";
+        button.dataset.month = String(index + 1).padStart(2, "0");
+        button.setAttribute("aria-pressed", "false");
+        button.textContent = name;
+        monthGrid.appendChild(button);
+    });
 }
 
 function syncMonthPicker() {
-    const [year, month] = selectedMonth.split("-").map(Number);
-    document.getElementById("monthNamePicker").value = formatMonthName(month);
-    document.getElementById("yearPicker").value = String(year);
+    document.getElementById("monthPickerValue").textContent = formatMonth(selectedMonth);
 }
 
-function commitMonthPicker() {
-    const monthName = document.getElementById("monthNamePicker").value.trim().toLocaleLowerCase("tr-TR");
-    const year = document.getElementById("yearPicker").value.trim();
-    const monthNumber = MONTH_NAMES.findIndex(name => name.toLocaleLowerCase("tr-TR") === monthName) + 1;
+function renderPickerDraft(syncManualFields = true) {
+    const [year, month] = draftPickerMonth.split("-").map(Number);
+    const isCurrentMonth = draftPickerMonth === getCurrentMonth();
+    document.getElementById("monthPickerPreview").textContent = formatMonth(draftPickerMonth);
+    document.getElementById("pickerYear").value = String(year);
+    document.getElementById("pickerPreviousMonthBtn").disabled =
+        year === MIN_MONTH_YEAR && month === 1;
+    document.getElementById("pickerNextMonthBtn").disabled =
+        year === MAX_MONTH_YEAR && month === 12;
 
-    if (!monthNumber || !/^\d{4}$/.test(year)) {
-        showStorageStatus("Ay adını ve dört haneli yılı girin veya listeden seçin.", true);
+    document.querySelectorAll("#monthGrid .month-option").forEach(button => {
+        const monthSelected = Number(button.dataset.month) === month;
+        button.classList.toggle("is-selected", monthSelected);
+        button.classList.toggle("is-current", isCurrentMonth && monthSelected);
+        button.setAttribute("aria-pressed", String(monthSelected));
+        if (isCurrentMonth && monthSelected) button.setAttribute("aria-current", "date");
+        else button.removeAttribute("aria-current");
+    });
+
+    if (syncManualFields) {
+        document.getElementById("manualMonthPicker").value = formatMonthName(month);
+        document.getElementById("manualYearPicker").value = String(year);
+    }
+    document.getElementById("confirmMonthPickerBtn").disabled = false;
+    document.getElementById("monthPickerError").textContent = "";
+}
+
+function openMonthPicker() {
+    draftPickerMonth = selectedMonth;
+    manualPickerMode = false;
+    document.getElementById("monthPickerBrowse").hidden = false;
+    document.getElementById("monthPickerManual").hidden = true;
+    document.getElementById("toggleManualPicker").setAttribute("aria-pressed", "false");
+    renderPickerDraft();
+    document.getElementById("monthPickerPopover").hidden = false;
+    document.getElementById("monthPickerTrigger").setAttribute("aria-expanded", "true");
+    document.getElementById("pickerYear").focus();
+}
+
+function closeMonthPicker(confirmSelection = false, restoreFocus = true) {
+    if (confirmSelection) {
+        if (!isValidMonth(draftPickerMonth)) return;
+        switchMonth(draftPickerMonth);
+    }
+
+    document.getElementById("monthPickerPopover").hidden = true;
+    document.getElementById("monthPickerTrigger").setAttribute("aria-expanded", "false");
+    manualPickerMode = false;
+    if (restoreFocus) document.getElementById("monthPickerTrigger").focus();
+}
+
+function setPickerDraft(month) {
+    if (!isValidMonth(month)) return;
+    draftPickerMonth = month;
+    renderPickerDraft();
+}
+
+function movePickerMonth(offset) {
+    const [year, month] = draftPickerMonth.split("-").map(Number);
+    const next = new Date(Date.UTC(year, month - 1 + offset, 1));
+    const nextMonth = `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
+    if (isValidMonth(nextMonth)) setPickerDraft(nextMonth);
+}
+
+function updateManualPickerDraft() {
+    const monthName = document.getElementById("manualMonthPicker").value.trim().toLocaleLowerCase("tr-TR");
+    const year = document.getElementById("manualYearPicker").value.trim();
+    const month = MONTH_NAMES.findIndex(name => name.toLocaleLowerCase("tr-TR") === monthName) + 1;
+    const requestedMonth = month && /^\d{4}$/.test(year)
+        ? `${year}-${String(month).padStart(2, "0")}`
+        : "";
+
+    if (!isValidMonth(requestedMonth)) {
+        document.getElementById("confirmMonthPickerBtn").disabled = true;
+        document.getElementById("monthPickerError").textContent =
+            `Ay adını girin ve ${MIN_MONTH_YEAR}–${MAX_MONTH_YEAR} arasında bir yıl seçin.`;
         return;
     }
 
-    switchMonth(`${year}-${String(monthNumber).padStart(2, "0")}`);
+    draftPickerMonth = requestedMonth;
+    renderPickerDraft(false);
+}
+
+function toggleManualPicker() {
+    manualPickerMode = !manualPickerMode;
+    const browse = document.getElementById("monthPickerBrowse");
+    const manual = document.getElementById("monthPickerManual");
+    const toggle = document.getElementById("toggleManualPicker");
+    browse.hidden = manualPickerMode;
+    manual.hidden = !manualPickerMode;
+    toggle.setAttribute("aria-pressed", String(manualPickerMode));
+
+    if (manualPickerMode) {
+        document.getElementById("manualMonthPicker").focus();
+        return;
+    }
+
+    renderPickerDraft();
+    document.getElementById("pickerYear").focus();
+}
+
+function handleMonthGridClick(event) {
+    const button = event.target.closest("[data-month]");
+    if (!button) return;
+    const year = draftPickerMonth.slice(0, 4);
+    setPickerDraft(`${year}-${button.dataset.month}`);
 }
 
 function renderYearSummary() {
@@ -427,12 +539,6 @@ function switchMonth(month) {
     if (persistState()) showStorageStatus(`${formatMonth(month)} hesabı açıldı ve bu tarayıcıya kaydedildi.`);
 }
 
-function moveMonth(offset) {
-    const [year, month] = selectedMonth.split("-").map(Number);
-    const next = new Date(Date.UTC(year, month - 1 + offset, 1));
-    switchMonth(`${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`);
-}
-
 function resetMonth() {
     if (!window.confirm(`${formatMonth(selectedMonth)} gelir ve gider kalemleri temizlensin mi? Diğer aylar korunur.`)) return;
     incomeItems = [createEmptyItem()];
@@ -641,15 +747,44 @@ function bindEvents() {
     document.getElementById("addIncomeBtn").addEventListener("click", () => addItem("income"));
     document.getElementById("addExpenseBtn").addEventListener("click", () => addItem("expense"));
     document.getElementById("resetMonthBtn").addEventListener("click", resetMonth);
-    ["monthNamePicker", "yearPicker"].forEach(id => {
+    const picker = document.getElementById("monthPicker");
+    const popover = document.getElementById("monthPickerPopover");
+    document.getElementById("monthPickerTrigger").addEventListener("click", () => {
+        if (popover.hidden) openMonthPicker();
+        else closeMonthPicker();
+    });
+    document.getElementById("toggleManualPicker").addEventListener("click", toggleManualPicker);
+    document.getElementById("pickerYear").addEventListener("change", event => {
+        const month = draftPickerMonth.slice(5, 7);
+        setPickerDraft(`${event.target.value}-${month}`);
+    });
+    document.getElementById("pickerPreviousMonthBtn").addEventListener("click", () => movePickerMonth(-1));
+    document.getElementById("pickerNextMonthBtn").addEventListener("click", () => movePickerMonth(1));
+    document.getElementById("monthGrid").addEventListener("click", handleMonthGridClick);
+    ["manualMonthPicker", "manualYearPicker"].forEach(id => {
         const picker = document.getElementById(id);
-        picker.addEventListener("change", commitMonthPicker);
+        picker.addEventListener("input", updateManualPickerDraft);
         picker.addEventListener("keydown", event => {
-            if (event.key === "Enter") window.setTimeout(commitMonthPicker, 0);
+            if (event.key === "Enter") {
+                window.setTimeout(() => {
+                    if (!document.getElementById("confirmMonthPickerBtn").disabled) closeMonthPicker(true);
+                }, 0);
+            }
         });
     });
-    document.getElementById("previousMonthBtn").addEventListener("click", () => moveMonth(-1));
-    document.getElementById("nextMonthBtn").addEventListener("click", () => moveMonth(1));
+    document.getElementById("cancelMonthPickerBtn").addEventListener("click", () => closeMonthPicker());
+    document.getElementById("confirmMonthPickerBtn").addEventListener("click", () => closeMonthPicker(true));
+    document.addEventListener("click", event => {
+        if (!popover.hidden && !picker.contains(event.target)) closeMonthPicker(false, false);
+    });
+    picker.addEventListener("focusout", event => {
+        if (!popover.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) {
+            closeMonthPicker(false, false);
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !popover.hidden) closeMonthPicker();
+    });
     document.getElementById("annualSummaryRows").addEventListener("click", event => {
         const button = event.target.closest("[data-month]");
         if (button) switchMonth(button.dataset.month);
