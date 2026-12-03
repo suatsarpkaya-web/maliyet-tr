@@ -32,19 +32,11 @@ let expenseItems = [createEmptyItem()];
 let storageWritable = true;
 let incomeChart = null;
 let expenseChart = null;
-let authSession = null;
-const authService = window.BudgetCloudService;
 const { calculateTotals } = window.BudgetCalculations;
 const { createMarkdown } = window.MaliyetReportExports;
 
 function showStorageStatus(message, isError = false) {
     const status = document.getElementById("storageStatus");
-    status.textContent = message;
-    status.classList.toggle("status-error", isError);
-}
-
-function showAuthStatus(message, isError = false) {
-    const status = document.getElementById("authStatus");
     status.textContent = message;
     status.classList.toggle("status-error", isError);
 }
@@ -428,13 +420,6 @@ function getReportData() {
     };
 }
 
-function requireLoginForDownload() {
-    if (authSession && authSession.user) return true;
-    showAuthStatus("Rapor indirmek için hesap oluşturup giriş yapmalısın.", true);
-    document.getElementById("authForm").scrollIntoView({ behavior: "smooth", block: "center" });
-    return false;
-}
-
 function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -448,7 +433,6 @@ function downloadBlob(blob, filename) {
 }
 
 function downloadMarkdownReport() {
-    if (!requireLoginForDownload()) return;
     try {
         const content = createMarkdown(getReportData(), formatMoney);
         downloadBlob(
@@ -589,7 +573,6 @@ function createReportCanvas(report) {
 }
 
 function downloadPngReport() {
-    if (!requireLoginForDownload()) return;
     try {
         const canvas = createReportCanvas(getReportData());
         canvas.toBlob(blob => {
@@ -606,98 +589,11 @@ function downloadPngReport() {
 }
 
 function printPdfReport() {
-    if (!requireLoginForDownload()) return;
     const originalTitle = document.title;
     document.title = `Maliyet-TR-${selectedMonth}-rapor`;
     document.getElementById("downloadHint").textContent = "Yazdır penceresinde hedef olarak PDF kaydet seçeneğini seç.";
     window.print();
     window.setTimeout(() => { document.title = originalTitle; }, 1000);
-}
-
-function updateDownloadAccess() {
-    const signedIn = Boolean(authSession && authSession.user);
-    const authAvailable = Boolean(authService && authService.isConfigured);
-    ["downloadMarkdownBtn", "downloadPdfBtn", "downloadPngBtn"].forEach(id => {
-        document.getElementById(id).disabled = !signedIn;
-    });
-    document.getElementById("authForm").classList.toggle("d-none", signedIn);
-    document.getElementById("signedInPanel").classList.toggle("d-none", !signedIn);
-    document.getElementById("signedInEmail").textContent =
-        signedIn ? authSession.user.email || "Hesap" : "";
-    document.getElementById("downloadHint").textContent = signedIn
-        ? "MD ve PNG doğrudan indirilir. PDF için yazdır penceresinde “PDF olarak kaydet” seç."
-        : authAvailable
-            ? "İndirilebilir raporlar için hesap oluşturup giriş yap."
-            : "Rapor hesabı şu anda kullanılamıyor; hesaplamalar bu cihazda çalışmaya devam eder.";
-}
-
-function setAuthSession(session) {
-    authSession = session && session.user ? session : null;
-    updateDownloadAccess();
-    if (authSession) {
-        showAuthStatus("Giriş yapıldı. Rapor indirme açıldı; aylık hesapların buluta aktarılmaz.");
-    }
-}
-
-async function signUpAccount() {
-    const form = document.getElementById("authForm");
-    if (!form.reportValidity()) return;
-
-    try {
-        const result = await authService.signUp(
-            document.getElementById("authEmail").value.trim(),
-            document.getElementById("authPassword").value
-        );
-        document.getElementById("authPassword").value = "";
-        if (result.session) {
-            setAuthSession(result.session);
-            showAuthStatus("Hesap oluşturuldu. Raporları indirebilirsin.");
-        } else {
-            showAuthStatus("Kayıt isteği alındı. E-posta doğrulaması istenirse gelen kutunu kontrol et.");
-        }
-    } catch (error) {
-        showAuthStatus(error.message, true);
-    }
-}
-
-async function signInAccount() {
-    try {
-        const result = await authService.signIn(
-            document.getElementById("authEmail").value.trim(),
-            document.getElementById("authPassword").value
-        );
-        document.getElementById("authPassword").value = "";
-        setAuthSession(result.session);
-        showAuthStatus("Giriş yapıldı. Raporları indirebilirsin; hesap verilerin buluta gönderilmez.");
-    } catch (error) {
-        showAuthStatus(error.message, true);
-    }
-}
-
-async function signOutAccount() {
-    try {
-        await authService.signOut();
-        setAuthSession(null);
-        showAuthStatus("Oturum kapatıldı. Bu cihazdaki aylık hesapların korundu.");
-    } catch (error) {
-        showAuthStatus(error.message, true);
-    }
-}
-
-function initializeAuth() {
-    if (!authService || !authService.isConfigured) {
-        document.querySelectorAll("#authForm input, #authForm button").forEach(control => {
-            control.disabled = true;
-        });
-        updateDownloadAccess();
-        showAuthStatus("Rapor hesabı şu anda kullanılamıyor. Aylık hesapların bu cihazda çalışmaya devam eder.", true);
-        return;
-    }
-
-    authService.onAuthStateChange(setAuthSession);
-    authService.getSession()
-        .then(setAuthSession)
-        .catch(error => showAuthStatus(error.message, true));
 }
 
 function bindEvents() {
@@ -715,13 +611,6 @@ function bindEvents() {
     document.getElementById("downloadMarkdownBtn").addEventListener("click", downloadMarkdownReport);
     document.getElementById("downloadPdfBtn").addEventListener("click", printPdfReport);
     document.getElementById("downloadPngBtn").addEventListener("click", downloadPngReport);
-
-    document.getElementById("authForm").addEventListener("submit", event => {
-        event.preventDefault();
-        signInAccount();
-    });
-    document.getElementById("signUpBtn").addEventListener("click", signUpAccount);
-    document.getElementById("signOutBtn").addEventListener("click", signOutAccount);
 
     bindList("income");
     bindList("expense");
@@ -748,7 +637,8 @@ function initializeApp() {
     bindEvents();
     updateReport();
     if (saved && saved.needsMigration) persistState();
-    initializeAuth();
+    document.getElementById("downloadHint").textContent =
+        "Raporları hesap oluşturmadan indirebilirsin. PDF için yazdır penceresinde “PDF olarak kaydet” seç.";
 }
 
 document.addEventListener("DOMContentLoaded", initializeApp);

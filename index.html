@@ -219,39 +219,15 @@
                         <div>
                             <span class="summary-label">RAPORU DIŞA AKTAR</span>
                             <h3 id="downloadHeading">İndirilebilir raporlar</h3>
-                            <p>Raporu indirmek için hesap açıp giriş yap. Verilerin buluta gönderilmez.</p>
+                            <p>MD, PDF veya PNG raporu indirmek için hesap gerekmez. Rapor bu cihazda oluşturulur.</p>
                         </div>
                         <div class="download-buttons">
-                            <button type="button" id="downloadMarkdownBtn" disabled>MD indir</button>
-                            <button type="button" id="downloadPdfBtn" disabled>PDF kaydet</button>
-                            <button type="button" id="downloadPngBtn" disabled>PNG indir</button>
+                            <button type="button" id="downloadMarkdownBtn">MD indir</button>
+                            <button type="button" id="downloadPdfBtn">PDF kaydet</button>
+                            <button type="button" id="downloadPngBtn">PNG indir</button>
                         </div>
                     </div>
-                    <p class="download-hint" id="downloadHint" role="status" aria-live="polite">İndirilebilir raporlar için giriş yapman gerekiyor.</p>
-                </section>
-
-                <section class="account-card" aria-labelledby="accountHeading">
-                    <div class="account-copy">
-                        <span class="summary-label">RAPOR HESABI</span>
-                        <h3 id="accountHeading">Hesap oluştur veya giriş yap</h3>
-                        <p>Hesap yalnızca rapor indirmeyi açar. Aylık hesapların bu tarayıcıda kalır; Supabase'e gelir-gider verisi aktarılmaz.</p>
-                    </div>
-                    <form id="authForm" class="auth-form">
-                        <label for="authEmail">E-posta</label>
-                        <input id="authEmail" type="email" autocomplete="email" required>
-                        <label for="authPassword">Şifre</label>
-                        <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
-                        <div class="auth-buttons">
-                            <button type="submit" id="signInBtn">Giriş yap</button>
-                            <button type="button" id="signUpBtn">Hesap oluştur</button>
-                        </div>
-                    </form>
-                    <div id="signedInPanel" class="signed-in-panel d-none">
-                        <span>Giriş yapıldı</span>
-                        <strong id="signedInEmail"></strong>
-                        <button type="button" id="signOutBtn">Çıkış yap</button>
-                    </div>
-                    <p class="auth-status" id="authStatus" role="status" aria-live="polite">Kimlik bilgileri Supabase Auth ile doğrulanır; rapor verileri paylaşılmaz.</p>
+                    <p class="download-hint" id="downloadHint" role="status" aria-live="polite">PDF için yazdır penceresinde “PDF olarak kaydet” seçeneğini kullan.</p>
                 </section>
             </div>
         </section>
@@ -265,12 +241,9 @@
     </footer>
 
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
-    <script defer src="assets/js/config/supabaseConfig.js"></script>
     <script defer src="assets/js/utils/calculations.js"></script>
     <script defer src="assets/js/services/costStorageService.js"></script>
     <script defer src="assets/js/services/reportExportService.js"></script>
-    <script defer src="assets/js/services/supabaseService.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>

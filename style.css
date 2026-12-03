@@ -252,7 +252,7 @@ button { cursor: pointer; }
     font-size: 12px;
 }
 .storage-status::before { width: 7px; height: 7px; border-radius: 50%; background: #55a875; content: ""; }
-.storage-status.status-error, .auth-status.status-error { color: #a33c32; }
+.storage-status.status-error { color: #a33c32; }
 .storage-status.status-error::before { background: #c64f43; }
 
 .entry-grid, .chart-grid, .report-items-grid {
@@ -260,7 +260,7 @@ button { cursor: pointer; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
-.entry-card, .summary-card, .chart-card, .report-items-card, .annual-card, .download-section, .account-card {
+.entry-card, .summary-card, .chart-card, .report-items-card, .annual-card, .download-section {
     min-width: 0;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -500,10 +500,10 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .download-section { margin-top: 18px; padding: 20px; box-shadow: none; }
 .download-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.download-heading h3, .account-copy h3 { margin: 5px 0 4px; font-size: 17px; }
-.download-heading p, .account-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.download-heading h3 { margin: 5px 0 4px; font-size: 17px; }
+.download-heading p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .download-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.download-buttons button, .auth-buttons button, .signed-in-panel button {
+.download-buttons button {
     min-height: 38px;
     padding: 0 13px;
     border: 1px solid #c9d9cd;
@@ -513,42 +513,8 @@ tbody tr:last-child td { border-bottom: 0; }
     font-size: 11px;
     font-weight: 750;
 }
-.download-buttons button:hover:not(:disabled), .auth-buttons button:hover:not(:disabled) { background: #eaf5ed; border-color: #92bd9d; }
-.download-buttons button:disabled { cursor: not-allowed; opacity: .45; }
+.download-buttons button:hover { background: #eaf5ed; border-color: #92bd9d; }
 .download-hint { margin: 10px 0 0; color: #8a968e; font-size: 10px; }
-
-.account-card {
-    display: grid;
-    grid-template-columns: minmax(220px, .8fr) minmax(310px, 1.2fr);
-    align-items: start;
-    gap: 18px 28px;
-    margin-top: 14px;
-    padding: 22px;
-    box-shadow: none;
-}
-.account-copy h3 { font-size: 16px; }
-.auth-form { display: grid; gap: 7px; }
-.auth-form label { margin-top: 2px; color: #5f7066; font-size: 10px; font-weight: 750; }
-.auth-form input {
-    width: 100%;
-    height: 38px;
-    padding: 0 10px;
-    border: 1px solid #dfe7e1;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--ink);
-    font-size: 12px;
-}
-.auth-form input:focus { border-color: #6bb188; outline: 0; box-shadow: 0 0 0 3px rgba(37,129,95,.12); }
-.auth-buttons { display: flex; gap: 8px; margin-top: 5px; }
-.auth-buttons button:first-child { border-color: #176247; background: #176247; color: #fff; }
-.auth-buttons button:first-child:hover { background: #114f38; }
-.auth-buttons button:disabled { cursor: not-allowed; opacity: .5; }
-.signed-in-panel { display: flex; align-items: center; gap: 10px; min-height: 80px; }
-.signed-in-panel > span { color: #748279; font-size: 11px; }
-.signed-in-panel > strong { overflow-wrap: anywhere; color: #355342; font-size: 12px; }
-.signed-in-panel button { margin-left: auto; color: #a34a3f; }
-.auth-status { grid-column: 1 / -1; margin: -4px 0 0; color: #7f8e84; font-size: 10px; }
 
 .site-footer { background: #10251e; color: #d8e3db; }
 .footer-inner { min-height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -570,7 +536,6 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 900px) {
     .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(250px, .9fr); gap: 34px; }
     .annual-card { grid-template-columns: 1fr; }
-    .account-card { grid-template-columns: 1fr 1.2fr; gap: 16px; }
 }
 
 @media (max-width: 680px) {
@@ -608,7 +573,7 @@ tbody tr:last-child td { border-bottom: 0; }
     .summary-card > strong { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: 21px; text-align: right; }
     .summary-card > small { margin: 0; }
     .monthly-assessment { padding: 13px; }
-    .chart-card, .report-items-card, .annual-card, .download-section, .account-card { padding: 16px 13px; }
+    .chart-card, .report-items-card, .annual-card, .download-section { padding: 16px 13px; }
     .chart-scroll { max-height: 360px; }
     .chart-unit { font-size: 9px; }
     .report-items-card table { min-width: 330px; }
@@ -617,9 +582,6 @@ tbody tr:last-child td { border-bottom: 0; }
     .download-heading { align-items: flex-start; flex-direction: column; }
     .download-buttons { width: 100%; }
     .download-buttons button { flex: 1; padding: 0 7px; }
-    .account-card { grid-template-columns: 1fr; gap: 13px; }
-    .auth-status { grid-column: auto; }
-    .signed-in-panel { min-height: 50px; flex-wrap: wrap; }
     .footer-inner { min-height: 76px; flex-wrap: wrap; justify-content: space-between; }
 }
 
@@ -635,7 +597,7 @@ tbody tr:last-child td { border-bottom: 0; }
 @page { size: A4; margin: 12mm; }
 @media print {
     body { background: #fff; color: #111; }
-    .site-header, .hero, .month-section, .workspace, .download-section, .account-card, .site-footer { display: none !important; }
+    .site-header, .hero, .month-section, .workspace, .download-section, .site-footer { display: none !important; }
     .report-section { display: block !important; padding: 0; background: #fff; }
     .report-section .section-wrap { width: 100%; }
     .report-heading { margin-bottom: 12px; }

@@ -16,22 +16,21 @@ Kullanıcı girdisi
   -> toplamları, ayrı isimli gelir/gider grafiklerini ve raporu yenile
 
 Rapor dışa aktarma
-  -> Supabase Auth oturumunu doğrula (yalnızca indirme izni)
   -> raporu istemcide Markdown, yazdırılabilir PDF veya PNG olarak üret
-  -> maliyet verisini Supabase'e göndermeden dosyayı indir
+  -> hesap veya giriş gerektirmeden dosyayı indir
 ```
 
 ## Güncel sorumluluklar
 
-- `app.js`: Aylık seçici, 30 satır sınırı, yerel otomatik kayıt, isimli grafikler/raporlar, 12 aylık özet, istemci tarafında dışa aktarma ve yalnızca indirme izni için Auth.
+- `app.js`: Aylık seçici, 30 satır sınırı, yerel otomatik kayıt, isimli grafikler/raporlar, 12 aylık özet ve hesapsız istemci tarafı dışa aktarma.
 - `assets/js/utils/calculations.js`: Arayüzden bağımsız toplam hesaplama.
 - `assets/js/services/costStorageService.js`: `maliyet-tr-data` kaydını doğrulayarak okuma/yazma; v1'den v2 aylık yapıya geçiş; ay başına gelir ve gider listelerinde en fazla 30 satır.
 - `assets/js/services/reportExportService.js`: Markdown raporu üretimi ve kullanıcı metinlerinin tabloya güvenli aktarımı.
-- `assets/js/services/supabaseService.js`: Supabase Auth oturumu; sayfa yalnızca `signUp`, `signIn`, `signOut`, `getSession` ve `onAuthStateChange` kullanır. Eski yedekleme metotları çağrılmaz.
+- `assets/js/services/supabaseService.js`: Önceki İstanbul Bütçe sürümünden kalan, mevcut sayfada yüklenmeyen uyumluluk servisi.
 - `index.html` ve `style.css`: Maliyet-TR'nin aylık, dışa aktarma ve duyarlı tek sayfalı arayüzü.
 - `tests/`: Hesaplama, aylık depolama/taşıma, rapor üretimi ve önceki sürüm servis testleri.
 
-Supabase Auth, gelir-gider verilerini taşımaz ve hesap verisini dışa aktarmaz. Rapor içeriği tarayıcıda üretilir; kullanıcı giriş yapmışsa dosya istemciden indirilir. Önceki İstanbul Bütçe uygulamasının ayrıntıları aşağıdaki faz notlarında tarihsel kayıt olarak korunur. Yeni arayüz eski `istanbul-butce-data` kaydını ve Supabase yedeklerini okumaz, taşımaz veya silmez.
+Mevcut Maliyet-TR sayfası Supabase Auth kullanmaz; hesap, e-posta, şifre veya e-posta doğrulaması yoktur. Rapor içeriği tarayıcıda üretilir ve dosyalar doğrudan indirilir. Önceki İstanbul Bütçe uygulamasının ayrıntıları aşağıdaki faz notlarında tarihsel kayıt olarak korunur. Yeni arayüz eski `istanbul-butce-data` kaydını ve Supabase yedeklerini okumaz, taşımaz veya silmez.
 
 ## Önceki ürünün faz geçmişi
 
@@ -96,7 +95,7 @@ Supabase Auth, gelir-gider verilerini taşımaz ve hesap verisini dışa aktarma
 - Gelir ve gider listeleri ayrı ayrı en fazla 30 kalem destekler; her satırın adı ve tutarı gelir/gider grafiklerinde ve rapor dökümünde görünür. Pay yüzdesi, ait olduğu toplam üzerinden hesaplanır.
 - Seçili takvim yılının tüm 12 ayı gelir, gider ve net farkla gösterilir; aya tıklamak o ayı açar. Boş aylar da listede yer alır.
 - MD raporu `reportExportService.js` ile üretilir; PDF tarayıcı yazdırma arayüzüyle, PNG ise istemci canvas'ında üretilir.
-- Supabase Auth rapor indirme düğmelerini açar; hesap servisinin `saveBackup`, `loadBackup` ve `deleteBackup` metotları kullanılmaz. Maliyet verisi ağ isteğine eklenmez.
+- MD, PDF ve PNG raporları hesap açmadan indirilir. Supabase/Auth scriptleri mevcut sayfaya yüklenmez; maliyet verisi veya rapor içeriği ağ isteğine eklenmez.
 - Testler aylık kayıt ayrımı, v1 taşıma, 30 kalem sınırı, hatalı kayıt koruması ve Markdown kaçışlama/kalem dökümünü kapsar.
 
 Önceki ürünün blog/rehber bölümü, profil, bütçe hedefleri ve bulut yedekleme arayüzleri yeni sayfaya dahil değildir.
