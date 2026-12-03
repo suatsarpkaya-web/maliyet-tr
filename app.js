@@ -472,7 +472,7 @@ function wrapCanvasText(context, value, maxWidth, maxLines = 2) {
 
 function drawReportColumn(context, x, y, width, title, items, total, color) {
     const rows = items.length ? items : [{ name: "Bu ay kalem girilmedi", amount: 0 }];
-    const height = 76 + rows.length * 62;
+    const height = 100 + rows.length * 62;
     context.fillStyle = "#ffffff";
     context.fillRect(x, y, width, height);
     context.strokeStyle = "#e2e9e4";
@@ -482,8 +482,8 @@ function drawReportColumn(context, x, y, width, title, items, total, color) {
     context.fillText(title, x + 24, y + 38);
     context.fillStyle = "#718078";
     context.font = "600 15px Segoe UI, sans-serif";
-    context.fillText(formatMoney(total), x + width - 24, y + 38, 240);
     context.textAlign = "right";
+    context.fillText(formatMoney(total), x + width - 24, y + 38, 240);
     context.fillText("Toplam", x + width - 24, y + 61);
     context.textAlign = "left";
 
@@ -516,7 +516,7 @@ function createReportCanvas(report) {
     const width = 1600;
     const rowCount = Math.max(report.incomeItems.length, report.expenseItems.length, 1);
     const columnY = 390;
-    const columnHeight = 76 + rowCount * 62;
+    const columnHeight = 100 + rowCount * 62;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = columnY + columnHeight + 92;

@@ -1,6 +1,6 @@
 # Maliyet-TR
 
-[![CI](https://github.com/suatsarpkaya-web/istanbul-butce/actions/workflows/ci.yml/badge.svg)](https://github.com/suatsarpkaya-web/istanbul-butce/actions/workflows/ci.yml)
+[![CI](https://github.com/suatsarpkaya-web/maliyet-tr/actions/workflows/ci.yml/badge.svg)](https://github.com/suatsarpkaya-web/maliyet-tr/actions/workflows/ci.yml)
 
 Maliyet-TR; inşaat, ev, malzeme, üretim ve benzeri işler için esnek bir gelir-gider hesaplayıcısıdır. Kullanıcı gelir ve gider kalemlerinin adını kendisi belirler. Aylık sonuçlar, ayrı kalem grafikleri ve indirilebilir raporlar otomatik oluşturulur.
 
@@ -44,11 +44,11 @@ Hesap oluşturma, giriş, e-posta veya şifre adımı yoktur. Gelir-gider verile
 ## Canlı yayın
 
 - [Maliyet-TR — Vercel](https://istanbul-butce.vercel.app/)
-- [Maliyet-TR — GitHub Pages](https://suatsarpkaya-web.github.io/istanbul-butce/)
-- [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/istanbul-butce/index.html)
+- [Maliyet-TR — GitHub Pages](https://suatsarpkaya-web.github.io/maliyet-tr/)
+- [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/maliyet-tr/index.html)
 - [Supabase eski adres yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 
-GitHub deposu ve Vercel alan adı eski proje adını kullanmaya devam eder. Sitede görünen ürün adı Maliyet-TR'dir.
+GitHub deposu `suatsarpkaya-web/maliyet-tr` olarak adlandırılmıştır. Vercel'in mevcut proje adresi `istanbul-butce.vercel.app` olarak kalır.
 
 ## Proje yapısı
 
