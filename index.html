@@ -1,492 +1,172 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>İstanbul Bütçe & Tasarruf · Bütçe Hesaplayıcı</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <!-- style.css -->
+    <meta name="theme-color" content="#10251e">
+    <meta name="description" content="İnşaat, ev, üretim ve diğer işler için gelir-gider kalemlerinizi yazın; toplamları ve maliyet raporunu anında görün.">
+    <link rel="canonical" href="https://istanbul-butce.vercel.app/">
+    <title>Maliyet-TR | Gelir gider ve maliyet hesaplama</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Ana menü">
+            <a class="brand" href="#ust" aria-label="Maliyet-TR ana sayfa">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span class="brand-name">Maliyet<span>-TR</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#hesaplama">Hesaplama</a>
+                <a href="#rapor">Rapor</a>
+                <span class="local-badge"><span aria-hidden="true"></span> Bu cihazda kaydedilir</span>
+            </div>
+        </nav>
+    </header>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold text-uppercase" href="#">İSTANBUL · BÜTÇE</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarMain">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link active" href="#hesaplayici">Hesaplayıcı</a></li>
-                <li class="nav-item"><a class="nav-link" href="#kiyas">Kıyas</a></li>
-                <li class="nav-item"><a class="nav-link" href="#blog">Rehber</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
-
-<!-- HEADER / HERO -->
-<header class="hero-section py-5 bg-dark text-white">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <h1 class="display-5 fw-bold">İstanbul'da <span class="text-danger">bekâr</span> yaşam maliyeti</h1>
-                <p class="lead text-secondary mt-3">TÜİK verileri ve İstanbul gerçekleriyle anonim bütçe analizi. Bütçeniz tarayıcıda kalır; bulut yedeğini yalnızca siz başlatırsınız.</p>
-                <div class="d-flex gap-2 flex-wrap mt-4">
-                    <span class="badge bg-light text-dark p-2 px-3">🔒 Anonim</span>
-                    <span class="badge bg-light text-dark p-2 px-3">📊 TÜİK uyumlu</span>
-                    <span class="badge bg-light text-dark p-2 px-3">⚡ Anlık güncelleme</span>
+    <main id="ust">
+        <section class="hero">
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span></span> GELİR + GİDER, NET SONUÇ</p>
+                    <h1>Her kalemin<br><span>gerçek maliyeti.</span></h1>
+                    <p class="hero-description">İnşaat, ev, malzeme, pasta üretimi ya da aklınızdaki başka bir iş... Gelir ve gider kalemlerinizi ekleyin; toplam ve raporunuz kendiliğinden oluşsun.</p>
+                    <a class="primary-button" href="#hesaplama">Hesaplamaya başla <span aria-hidden="true">↓</span></a>
                 </div>
+                <aside class="hero-guide" aria-label="Nasıl çalışır">
+                    <p class="guide-label">ÜÇ ADIMDA MALİYETİN</p>
+                    <div class="guide-step"><span>01</span><div><strong>Gelirleri yaz</strong><small>Satış, kazanç, tahsilat</small></div></div>
+                    <div class="guide-step"><span>02</span><div><strong>Giderleri ekle</strong><small>Malzeme, kira, işçilik</small></div></div>
+                    <div class="guide-step"><span>03</span><div><strong>Sonucu gör</strong><small>Toplam, fark ve grafik</small></div></div>
+                    <div class="guide-total"><span>Kalem adı sana bağlı</span><strong>Kolayca düzenle</strong></div>
+                </aside>
             </div>
-        </div>
-    </div>
-</header>
+        </section>
 
-<!-- ANA HESAPLAYICI BÖLÜMÜ -->
-<section id="hesaplayici" class="py-5 bg-light">
-    <div class="container">
-        <!-- Profil ve Sıfırlama -->
-        <div class="row mb-4 align-items-end">
-            <div class="col-md-8">
-                <label class="fw-bold text-uppercase small text-muted">Hazır profil seç</label>
-                <div class="d-flex flex-wrap gap-2 mt-2" id="profileButtons">
-                    <button class="btn btn-outline-dark btn-sm profile-btn active" data-profile="standart">Bekâr Standart (İstanbul Ort.)</button>
-                    <button class="btn btn-outline-dark btn-sm profile-btn" data-profile="yenimezun">Yeni Mezun</button>
-                    <button class="btn btn-outline-dark btn-sm profile-btn" data-profile="kidemli">Kıdemli Uzman</button>
-                    <button class="btn btn-outline-dark btn-sm profile-btn" data-profile="kisinti">Kira/Yemek Kısıntısı</button>
+        <section class="workspace section-wrap" id="hesaplama">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow section-eyebrow">01 / KALEMLERİNİ GİR</p>
+                    <h2>Hesabını oluştur</h2>
+                    <p>İstediğin adı ve tutarı yaz. İlk satır hazır; yeni satırları hemen altından ekleyebilirsin.</p>
                 </div>
+                <button class="quiet-button" type="button" id="resetAllBtn">Tümünü temizle</button>
             </div>
-            <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                <button id="resetAllBtn" class="btn btn-danger fw-bold"><i class="bi bi-arrow-counterclockwise me-1"></i>Tüm kayıtları sıfırla</button>
-            </div>
-        </div>
-        <div id="appNotice" class="alert d-none mb-4" role="alert" aria-live="assertive"></div>
 
-        <div class="card shadow-sm mb-4 border-0 cloud-account-card">
-            <div class="card-header bg-black text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span><i class="bi bi-cloud-check me-2"></i>HESAP VE BULUT YEDEĞİ</span>
-                <span id="cloudAccountBadge" class="badge rounded-pill text-bg-light">Yerel kullanım</span>
-            </div>
-            <div class="card-body">
-                <p class="text-muted small mb-3">Bütçeniz varsayılan olarak bu tarayıcıda kalır. Buluta veri yalnızca siz yedekleme istediğinizde gönderilir.</p>
-                <form id="cloudAuthForm" class="row g-3 align-items-end">
-                    <div class="col-12 col-md-4">
-                        <label for="cloudEmailInput" class="form-label fw-bold">E-posta</label>
-                        <input id="cloudEmailInput" class="form-control" type="email" autocomplete="email" required>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <label for="cloudPasswordInput" class="form-label fw-bold">Şifre</label>
-                        <input id="cloudPasswordInput" class="form-control" type="password" autocomplete="current-password" minlength="8" required>
-                    </div>
-                    <div class="col-12 col-md-4 d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-dark flex-grow-1" id="cloudSignInBtn">Giriş yap</button>
-                        <button type="button" class="btn btn-outline-dark flex-grow-1" id="cloudSignUpBtn">Hesap oluştur</button>
-                    </div>
-                </form>
-                <div id="cloudSignedInPanel" class="d-none">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <span class="small text-muted">Oturum açıldı</span>
-                        <strong id="cloudUserEmail"></strong>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-dark" id="cloudBackupBtn">Buluta yedekle</button>
-                        <button type="button" class="btn btn-outline-dark" id="cloudRestoreBtn">Buluttan geri yükle</button>
-                        <button type="button" class="btn btn-outline-danger" id="cloudDeleteBtn">Bulut yedeğini sil</button>
-                        <button type="button" class="btn btn-link text-dark ms-md-auto" id="cloudSignOutBtn">Çıkış yap</button>
-                    </div>
-                </div>
-                <p id="cloudStatus" class="small text-muted mb-0 mt-3" role="status" aria-live="polite"></p>
-            </div>
-        </div>
+            <div id="storageStatus" class="storage-status" role="status" aria-live="polite">Değişikliklerin bu tarayıcıya otomatik kaydedilir.</div>
 
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-header bg-black text-white fw-bold budget-card-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-                <span><i class="bi bi-calendar-month me-2"></i>AYLIK BÜTÇE, HEDEF VE DIŞA AKTARIM</span>
-                <div class="month-filter-control">
-                    <label for="monthFilter" class="form-label fw-bold mb-1">Görüntülenen ay</label>
-                    <input id="monthFilter" class="form-control form-control-sm" type="month" min="2000-01" max="2100-12" required>
-                </div>
+            <div class="entry-grid">
+                <article class="entry-card income-card">
+                    <div class="entry-heading">
+                        <span class="entry-icon income-icon" aria-hidden="true">+</span>
+                        <div class="entry-title">
+                            <h3>Gelir kalemleri</h3>
+                            <p>Satış, hizmet, kira geliri ve diğer kazançlar.</p>
+                        </div>
+                        <span class="item-count" id="incomeCount">1 / 30</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table aria-label="Gelir kalemleri">
+                            <thead><tr><th>Gelir kalemi</th><th>Tutar</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+                            <tbody id="incomeBody"></tbody>
+                        </table>
+                    </div>
+                    <button class="add-item-button income-add" type="button" id="addIncomeBtn"><span aria-hidden="true">+</span> Gelir kalemi ekle</button>
+                    <p class="limit-note">En az 5 gelir kalemi; ihtiyaç halinde 30 kaleme kadar.</p>
+                </article>
+
+                <article class="entry-card expense-card">
+                    <div class="entry-heading">
+                        <span class="entry-icon expense-icon" aria-hidden="true">−</span>
+                        <div class="entry-title">
+                            <h3>Gider kalemleri</h3>
+                            <p>Malzeme, işçilik, kira ve aklına gelen tüm masraflar.</p>
+                        </div>
+                        <span class="item-count" id="expenseCount">1 / 30</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table aria-label="Gider kalemleri">
+                            <thead><tr><th>Gider kalemi</th><th>Tutar</th><th><span class="visually-hidden">İşlem</span></th></tr></thead>
+                            <tbody id="expenseBody"></tbody>
+                        </table>
+                    </div>
+                    <button class="add-item-button expense-add" type="button" id="addExpenseBtn"><span aria-hidden="true">+</span> Gider kalemi ekle</button>
+                    <p class="limit-note">Her hesapta 30 gider kalemine kadar ekleyebilirsin.</p>
+                </article>
             </div>
-            <div class="card-body">
-                <div id="budgetSettingsForm">
-                    <div class="row g-3">
-                        <div class="col-12 col-lg-6">
-                            <div class="budget-setting-card">
-                                <label for="monthlyBudgetInput" class="budget-setting-title">
-                                    <span class="budget-setting-icon"><i class="bi bi-wallet2"></i></span>
-                                    <span>Aylık gider bütçesi</span>
-                                </label>
-                                <div class="input-group">
-                                    <span class="input-group-text" aria-hidden="true">₺</span>
-                                    <input id="monthlyBudgetInput" class="form-control" type="number" min="0" step="1" inputmode="decimal" aria-describedby="monthlyBudgetHelp">
-                                    <button type="button" class="btn btn-dark" id="saveMonthlyBudgetBtn" aria-label="Aylık gider bütçesini kaydet">Kaydet</button>
-                                </div>
-                                <small id="monthlyBudgetHelp" class="budget-setting-help">Boş bırakarak bu ayın gider limitini kaldırın.</small>
+        </section>
+
+        <section class="report-section" id="rapor">
+            <div class="section-wrap">
+                <div class="section-heading report-heading">
+                    <div>
+                        <p class="eyebrow section-eyebrow">02 / ANLIK RAPOR</p>
+                        <h2>Sonuç ve maliyet özeti</h2>
+                        <p>Kalemleri değiştirdikçe aşağıdaki toplamlar ve grafik otomatik güncellenir.</p>
+                    </div>
+                    <span class="live-badge"><span></span> CANLI HESAPLAMA</span>
+                </div>
+
+                <div class="summary-grid">
+                    <article class="summary-card">
+                        <span class="summary-label">TOPLAM GELİR</span>
+                        <strong id="totalIncome">0 ₺</strong>
+                        <small id="incomeLineSummary">0 kalem</small>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-label">TOPLAM GİDER</span>
+                        <strong id="totalExpense">0 ₺</strong>
+                        <small id="expenseLineSummary">0 kalem</small>
+                    </article>
+                    <article class="summary-card net-card">
+                        <span class="summary-label">NET FARK</span>
+                        <strong id="netTotal">0 ₺</strong>
+                        <small id="netLabel">Hesaplamaya hazır</small>
+                    </article>
+                </div>
+
+                <div class="report-grid">
+                    <article class="chart-card">
+                        <div class="chart-heading">
+                            <div>
+                                <span class="summary-label">GÖRSEL ÖZET</span>
+                                <h3>Gelir ve gider karşılaştırması</h3>
                             </div>
+                            <span class="chart-unit">Türk lirası · ₺</span>
                         </div>
-                        <div class="col-12 col-lg-6">
-                            <div class="budget-setting-card">
-                                <label for="savingsGoalInput" class="budget-setting-title">
-                                    <span class="budget-setting-icon"><i class="bi bi-bullseye"></i></span>
-                                    <span>Aylık tasarruf hedefi</span>
-                                </label>
-                                <div class="input-group">
-                                    <span class="input-group-text" aria-hidden="true">₺</span>
-                                    <input id="savingsGoalInput" class="form-control" type="number" min="0" step="1" inputmode="decimal" aria-describedby="savingsGoalHelp">
-                                    <button type="button" class="btn btn-outline-dark" id="saveSavingsGoalBtn" aria-label="Aylık tasarruf hedefini kaydet">Kaydet</button>
-                                </div>
-                                <small id="savingsGoalHelp" class="budget-setting-help">Boş bırakarak bu ayın hedefini kaldırın.</small>
-                            </div>
+                        <div class="chart-wrap">
+                            <canvas id="incomeExpenseChart" role="img" aria-label="Toplam gelir ve toplam gider karşılaştırma grafiği"></canvas>
+                            <p id="chartFallback" class="chart-fallback d-none" role="status">Grafik şu anda yüklenemedi. Toplamlar ve rapor çalışmaya devam ediyor.</p>
                         </div>
-                    </div>
-                </div>
-                <div id="budgetWarnings" class="alert alert-success mt-3 mb-2" role="status" aria-live="polite"></div>
-                <p id="savingsGoalStatus" class="small text-muted mb-0" aria-live="polite"></p>
-
-                <div class="budget-subsection">
-                    <div class="budget-subsection-heading">
-                        <span class="budget-setting-icon"><i class="bi bi-tags"></i></span>
-                        <div>
-                            <h3>Özel kategoriler</h3>
-                            <p>Gelir ve giderlerinizi kendi kategorilerinizle düzenleyin.</p>
+                    </article>
+                    <aside class="report-note" aria-labelledby="reportNoteTitle">
+                        <span class="note-mark" aria-hidden="true">↗</span>
+                        <p class="summary-label">OTOMATİK DEĞERLENDİRME</p>
+                        <h3 id="reportNoteTitle">Raporun hazır</h3>
+                        <p id="reportMessage" aria-live="polite">Gelir ve gider kalemlerini doldurduğunda net sonuç burada görünür.</p>
+                        <div class="report-detail">
+                            <div><span>Girilen gelir kalemi</span><strong id="reportIncomeCount">0</strong></div>
+                            <div><span>Girilen gider kalemi</span><strong id="reportExpenseCount">0</strong></div>
+                            <div><span>Hesaplama</span><strong>Anlık</strong></div>
                         </div>
-                    </div>
-                    <form id="categoryManagerForm" class="row g-3 align-items-end">
-                        <div class="col-12 col-md-3">
-                            <label for="newCategoryType" class="form-label fw-bold">Kategori türü</label>
-                            <select id="newCategoryType" class="form-select">
-                                <option value="expense">Gider</option>
-                                <option value="income">Gelir</option>
-                            </select>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label for="newCategoryName" class="form-label fw-bold">Yeni kategori adı</label>
-                            <input id="newCategoryName" class="form-control" maxlength="60" autocomplete="off">
-                        </div>
-                        <div class="col-12 col-md-3">
-                            <button type="button" class="btn btn-outline-dark w-100" id="addCustomCategoryBtn">Kategori ekle</button>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="budget-subsection">
-                    <div class="budget-subsection-heading">
-                        <span class="budget-setting-icon"><i class="bi bi-sliders"></i></span>
-                        <div>
-                            <h3>Kategori bazlı gider limitleri</h3>
-                            <p>Belirlediğiniz limitler aşılırsa uyarı gösterilir.</p>
-                        </div>
-                    </div>
-                    <div class="row g-3 align-items-end">
-                        <div class="col-12 col-md-5">
-                            <label for="categoryLimitCategory" class="form-label fw-bold">Gider kategorisi</label>
-                            <select id="categoryLimitCategory" class="form-select"></select>
-                        </div>
-                        <div class="col-8 col-md-4">
-                            <label for="categoryLimitAmount" class="form-label fw-bold">Aylık limit (₺)</label>
-                            <input id="categoryLimitAmount" class="form-control" type="number" min="0" step="1" inputmode="decimal">
-                        </div>
-                        <div class="col-4 col-md-3">
-                            <button type="button" class="btn btn-dark w-100" id="addCategoryLimitBtn">Limit ekle</button>
-                        </div>
-                    </div>
-                    <div id="categoryLimitsList" class="mt-2"></div>
-                </div>
-
-                <div class="budget-card-footer d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mt-4">
-                    <small class="text-muted">Tekrarlayan giderler başlangıç ayından itibaren her ay hesaba katılır.</small>
-                    <button type="button" class="btn btn-outline-success flex-shrink-0" id="exportCsvBtn"><i class="bi bi-download me-1"></i>Seçili ayı CSV indir</button>
+                    </aside>
                 </div>
             </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a class="brand footer-brand" href="#ust"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">Maliyet<span>-TR</span></span></a>
+            <p>Hesaplamaların ve kayıtların bu tarayıcıda kalır. Hesap açma veya buluta yükleme yoktur.</p>
+            <a class="back-to-top" href="#ust">Başa dön ↑</a>
         </div>
+    </footer>
 
-        <!-- Gelir Tablosu -->
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-header bg-black text-white fw-bold d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-cash-stack me-2"></i>GELİRLER</span>
-                <button class="btn btn-outline-light btn-sm" id="addIncomeBtn"><i class="bi bi-plus-lg"></i> Gelir Ekle</button>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="incomeTable">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width: 30%">Kalem Adı</th>
-                                <th style="width: 20%">Kategori</th>
-                                <th style="width: 15%">Tutar (₺)</th>
-                                <th style="width: 25%">Tarih</th>
-                                <th style="width: 10%">Sil</th>
-                            </tr>
-                        </thead>
-                        <tbody id="incomeBody">
-                            <!-- JS ile doldurulacak -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Gider Tablosu -->
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-header bg-black text-white fw-bold d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-cart me-2"></i>GİDERLER</span>
-                <button class="btn btn-outline-light btn-sm" id="addExpenseBtn"><i class="bi bi-plus-lg"></i> Gider Ekle</button>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="expenseTable">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width: 28%">Kalem Adı</th>
-                                <th style="width: 18%">Kategori</th>
-                                <th style="width: 14%">Tutar (₺)</th>
-                                <th style="width: 22%">Tarih</th>
-                                <th style="width: 10%">Her ay</th>
-                                <th style="width: 8%">Sil</th>
-                            </tr>
-                        </thead>
-                        <tbody id="expenseBody">
-                            <!-- JS ile doldurulacak -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div id="undoNotice" class="alert alert-warning d-none d-flex justify-content-between align-items-center gap-3" role="status" aria-live="polite">
-            <span id="undoMessage"></span>
-            <button type="button" class="btn btn-sm btn-outline-dark flex-shrink-0" id="undoDeleteBtn">Geri al</button>
-        </div>
-
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-header bg-black text-white fw-bold"><i class="bi bi-clock-history me-2"></i>AYLIK GELİR-GİDER GEÇMİŞİ</div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Ay</th>
-                            <th>Toplam gelir</th>
-                            <th>Toplam gider</th>
-                            <th>Net</th>
-                            <th>Tasarruf oranı</th>
-                        </tr>
-                    </thead>
-                    <tbody id="monthlyHistoryBody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="row g-3 mb-4">
-            <div class="col-12 col-lg-8">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-black text-white fw-bold"><i class="bi bi-bar-chart-line me-2"></i>SON 12 AY: GELİR VE GİDER</div>
-                    <div class="card-body">
-                        <div class="report-chart">
-                            <canvas id="monthlyIncomeExpenseChart" role="img" aria-label="Son 12 ayın gelir ve gider grafiği"></canvas>
-                        </div>
-                        <p id="monthlyChartFallback" class="text-muted small d-none mb-0" role="status">Grafik kütüphanesi yüklenemedi. Aylık değerleri geçmiş tablosundan inceleyebilirsiniz.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-lg-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-black text-white fw-bold"><i class="bi bi-graph-up me-2"></i>AYLIK ANALİZ</div>
-                    <div class="card-body">
-                        <div class="mb-4">
-                            <small class="text-muted text-uppercase fw-bold">En yüksek gider kategorisi</small>
-                            <div id="topExpenseCategoryName" class="fw-bold mt-1">-</div>
-                            <div id="topExpenseCategoryAmount" class="text-danger fw-bold"></div>
-                        </div>
-                        <hr>
-                        <small class="text-muted text-uppercase fw-bold">Önceki aya göre değişim</small>
-                        <p id="monthlyComparisonPeriod" class="small text-muted mt-1 mb-2"></p>
-                        <dl class="monthly-comparison-list mb-0">
-                            <div><dt>Gelir</dt><dd id="monthlyIncomeChange"></dd></div>
-                            <div><dt>Gider</dt><dd id="monthlyExpenseChange"></dd></div>
-                            <div><dt>Net</dt><dd id="monthlyNetChange"></dd></div>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Özet Kartları -->
-        <div class="row g-3 mb-4" id="summaryCards">
-            <div class="col-6 col-md-3">
-                <div class="card summary-card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <small class="text-muted text-uppercase fw-bold">Toplam Gelir</small>
-                        <h3 class="fw-bold text-success mb-0" id="totalIncome">0 ₺</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card summary-card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <small class="text-muted text-uppercase fw-bold">Toplam Gider</small>
-                        <h3 class="fw-bold text-danger mb-0" id="totalExpense">0 ₺</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card summary-card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <small class="text-muted text-uppercase fw-bold">Net Tasarruf / Açık</small>
-                        <h3 class="fw-bold mb-0" id="netSaving">0 ₺</h3>
-                        <small id="savingStatus" class="fw-bold"></small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="card summary-card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <small class="text-muted text-uppercase fw-bold">Tasarruf Oranı</small>
-                        <h3 class="fw-bold mb-0" id="savingRate">%0</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 12 Aylık Projeksiyon -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-black text-white fw-bold"><i class="bi bi-graph-up-arrow me-2"></i>12 AYLIK TASARRUF PROJEKSİYONU</div>
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">Aylık net tasarruf:</span>
-                    <span class="fw-bold" id="monthlySavingProjection">0 ₺</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted">12 ay sonunda birikim:</span>
-                    <span class="fw-bold text-success fs-5" id="yearlyProjection">0 ₺</span>
-                </div>
-                <div class="progress" style="height: 12px;">
-                    <div id="projectionBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
-                </div>
-                <small class="text-muted d-block mt-2">Senaryolarda gelir sabit tutulur; giderler mevcut düzeyde, %10 düşük veya %10 yüksek varsayılır.</small>
-                <div class="report-chart mt-3">
-                    <canvas id="savingsScenarioChart" role="img" aria-label="12 aylık birikim senaryoları grafiği"></canvas>
-                </div>
-                <p id="savingsChartFallback" class="text-muted small d-none mb-0" role="status">Grafik kütüphanesi yüklenemedi. 12 aylık temel projeksiyon yukarıda gösteriliyor.</p>
-            </div>
-        </div>
-
-        <!-- Kategori Payları -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-black text-white fw-bold"><i class="bi bi-pie-chart me-2"></i>KATEGORİ PAYLARI (GİDER)</div>
-            <div class="card-body" id="categoryShares">
-                <!-- JS ile doldurulacak -->
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- KIYAS MODÜLÜ -->
-<section id="kiyas" class="py-5 bg-white">
-    <div class="container">
-        <h2 class="fw-bold mb-4 border-bottom border-dark pb-2">KIYAS MODÜLÜ</h2>
-        
-        <!-- TÜİK Referans Sepeti Karşılaştırması -->
-        <div class="row mb-5">
-            <div class="col-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-black text-white fw-bold">TÜİK HANEHALKI TÜKETİM HARCAMASI & İSTANBUL BEKÂR YETİŞKİN REFERANS ORANLARI</div>
-                    <div class="card-body" id="tuikComparison">
-                        <!-- JS ile doldurulacak -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Senaryo Karşılaştırma Tablosu -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-black text-white fw-bold">FARKLI GELİR / YAŞAM SENARYOLARI KIYASI</div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Senaryo</th>
-                                        <th>Toplam Gelir</th>
-                                        <th>Toplam Gider</th>
-                                        <th>Net Tasarruf</th>
-                                        <th>Tasarruf Oranı</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="scenarioComparisonBody">
-                                    <!-- JS ile doldurulacak -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- BLOG BÖLÜMÜ -->
-<section id="blog" class="py-5 bg-light">
-    <div class="container">
-        <h2 class="fw-bold mb-4 border-bottom border-dark pb-2">İSTANBUL'DA HAYATTA KALMA REHBERİ</h2>
-        
-        <!-- Kategori Filtreleri -->
-        <div class="d-flex flex-wrap gap-2 mb-4" id="blogFilters">
-            <button class="btn btn-dark btn-sm active" data-category="all">Tümü</button>
-            <button class="btn btn-outline-dark btn-sm" data-category="butce">Bütçe</button>
-            <button class="btn btn-outline-dark btn-sm" data-category="kira">Kira & Ulaşım</button>
-            <button class="btn btn-outline-dark btn-sm" data-category="mutfak">Mutfak Ekonomisi</button>
-            <button class="btn btn-outline-dark btn-sm" data-category="acil">Acil Durum Fonu</button>
-        </div>
-
-        <!-- Blog Kartları -->
-        <div class="row g-4" id="blogCards">
-            <!-- JS ile doldurulacak -->
-        </div>
-    </div>
-</section>
-
-<!-- MODAL: Blog Yazısı Okuma -->
-<div class="modal fade" id="blogModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header bg-black text-white">
-                <h5 class="modal-title" id="blogModalTitle"></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="blogModalBody"></div>
-        </div>
-    </div>
-</div>
-
-<!-- FOOTER -->
-<footer class="bg-black text-white py-4 mt-5">
-    <div class="container text-center small text-secondary">
-        <p class="mb-1">Bu site anonim bütçe hesaplama aracıdır. Verileriniz sunucuya gönderilmez; bu tarayıcıda localStorage ile saklanır.</p>
-        <p class="mb-0">TÜİK verileri referans alınmıştır · Temsili İstanbul yaşam maliyetleri</p>
-    </div>
-</footer>
-
-<!-- Bootstrap JS Bundle -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
-<script src="assets/js/config/supabaseConfig.js"></script>
-<!-- Shared calculation logic -->
-<script src="assets/js/utils/calculations.js"></script>
-<script src="assets/js/utils/validators.js"></script>
-<script src="assets/js/services/storageService.js"></script>
-<script src="assets/js/services/monthlyService.js"></script>
-<script src="assets/js/services/reportingService.js"></script>
-<script src="assets/js/services/supabaseService.js"></script>
-<!-- app.js -->
-<script src="app.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer src="assets/js/utils/calculations.js"></script>
+    <script defer src="assets/js/services/costStorageService.js"></script>
+    <script defer src="app.js"></script>
 </body>
 </html>

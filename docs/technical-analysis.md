@@ -1,47 +1,31 @@
 # Teknik analiz ve faz notları
 
-## Mevcut çalışma akışı
+## Güncel ürün: Maliyet-TR
 
 ```text
 DOMContentLoaded
-  -> bindEvents()
-  -> initializeBudget()
-       -> localStorage kaydını oku
-       -> kayıt yoksa varsayılan profili yükle
-       -> renderRows()
-       -> updateAll()
-  -> Supabase Auth oturumunu kontrol et
-       -> yalnız oturum durumunu göster; yerel veriyi yükleme/yedekleme
-  -> renderScenarios()
-  -> renderBlogs()
+  -> MaliyetStorage ile yalnızca maliyet-tr-data kaydını oku
+  -> gelir/gider satırlarını çiz ve olayları bağla
+  -> toplamları, net farkı, değerlendirmeyi ve grafiği oluştur
 
 Kullanıcı girdisi
-  -> alanı doğrula
-  -> gelir/gider durumunu güncelle
-  -> localStorage'a kaydet
-  -> ilgili görünümü yenile
-
-Kayıt silme
-  -> onay al
-  -> silinen kaydı geçici olarak tut
-  -> localStorage'ı güncelle
-  -> geri alma bildirimi göster
+  -> satırdaki kalem adı/tutarı güncelle
+  -> adlandırılmış kalemlerden toplamları hesapla
+  -> rapor ve grafiği anında yenile
+  -> yeni kayıt alanına kaydet
 ```
 
-## Sorumluluklar
+## Güncel sorumluluklar
 
-- `app.js`: Profil, referans ve rehber verileri; uygulama durumu; DOM çizimi, olay bağlama ve doğrulama akışı.
-- `assets/js/utils/calculations.js`: Arayüzden bağımsız gelir/gider toplamları ve kategori toplamları.
-- `assets/js/utils/validators.js`: Kalem adı, tutar, kategori ve tarih alanı doğrulaması.
-- `assets/js/services/storageService.js`: Şema sürümlü localStorage okuma, yazma ve temizleme; v1 kayıtlarını v2'ye taşır.
-- `assets/js/services/monthlyService.js`: Aylık filtreleme, tekrarlayan gider yansıtma, tarih aralığı ve CSV üretimi.
-- `assets/js/services/reportingService.js`: Aylık toplamlar, önceki ay karşılaştırması, en yüksek gider kategorisi ve birikim senaryoları.
-- `assets/js/config/supabaseConfig.js`: Tarayıcıda kullanılabilen Supabase URL ve publishable key ayarları.
-- `assets/js/services/supabaseService.js`: Supabase Auth ve oturum kullanıcısına ait tek yedek kaydı için CRUD çağrıları; API hatalarını üst katmana iletir.
-- `supabase/migrations/20261202232653_create_user_budget_data.sql`: JSONB yedek tablosu, kullanıcı yabancı anahtarı ve RLS politikaları.
-- `index.html`: Sayfa yapısı ve uygulama scriptlerinin sıralı yüklenmesi.
-- `tests/calculations.test.js`: Hesaplama modülünün birim testleri.
-- `tests/monthlyService.test.js`, `tests/reportingService.test.js`, `tests/storageService.test.js` ve `tests/validators.test.js`: Aylık servis, raporlama, saklama ve doğrulama testleri.
+- `app.js`: Serbest adlandırılmış gelir/gider satırları, ekleme/silme, otomatik rapor ve grafik.
+- `assets/js/utils/calculations.js`: Arayüzden bağımsız toplam hesaplama.
+- `assets/js/services/costStorageService.js`: `maliyet-tr-data` kaydını doğrulayarak okuma, yazma ve temizleme; iki listede en fazla 30 satır.
+- `index.html` ve `style.css`: Maliyet-TR'nin sade ve duyarlı tek sayfalı arayüzü.
+- `tests/calculations.test.js` ve `tests/costStorageService.test.js`: Toplam, kayıt biçimi, kayıt sınırı ve bozuk kayıt davranışı testleri.
+
+Önceki İstanbul Bütçe uygulamasının ayrıntıları aşağıdaki faz notlarında tarihsel kayıt olarak korunur. Yeni arayüz eski `istanbul-butce-data` kaydını ve Supabase yedeklerini okumaz, taşımaz veya silmez. Eski arayüzdeki rehber/blog, karşılaştırma, profil, aylık bütçe ve bulut hesabı yeni sayfaya yüklenmez.
+
+## Önceki ürünün faz geçmişi
 
 ## Faz 1 değişiklikleri
 
@@ -96,6 +80,14 @@ Kayıt silme
 - Üç canlı adres HTTPS üzerinden 200 döndürür; GitHub Actions CI ve GitHub Pages dağıtımı başarılıdır. Vercel yanıtında ve Supabase yönlendirmesinde güvenlik başlıkları doğrulanır; yedek tablosunda RLS etkin ve dört kullanıcı politikası kurulu durumdadır.
 - Gerçek test hesabıyla giriş, sentetik veri yedekleme, okuma, geri yükleme, yedek silme ve çıkış akışı tarayıcıda denendi. Uzak yedek silindi ve ayrılmış test origin'indeki yerel veri temizlendi. Çıkış sonrası yerel oturumun kaldırıldığı doğrulandı; tarayıcıda global `/logout` isteği `ERR_ABORTED` raporlandığı için sunucu tarafı token iptali ayrıca doğrulanamadı.
 - Vercel üzerinden masaüstü ve 390 px mobil tarayıcı kontrolü yapıldı; Chart.js ve Supabase SDK yüklenir, konsol hatası ve yatay taşma görülmedi. Supabase site adresi Vercel'e bir yönlendirmede ulaşır.
+
+## Maliyet-TR sadeleştirmesi
+
+- Sayfa İstanbul yaşam maliyeti profilinden genel amaçlı gelir-gider aracına dönüştürüldü. Kullanıcı kalem adını serbestçe belirleyebilir; inşaat, ev veya üretim giderleri için sabit kategori gerekmez.
+- İlk gelir ve gider satırı hazırdır. Ekleme düğmeleri satırların hemen altındadır. Her iki liste 30 kaleme kadar destekler; böylece gelir tarafında istenen en az beş satır da karşılanır.
+- Toplam gelir, toplam gider, net fark, otomatik değerlendirme ve karşılaştırma grafiği her düzenlemede güncellenir.
+- Yeni kayıtlar `maliyet-tr-data` anahtarında saklanır. Önceki `istanbul-butce-data` kaydı ve Supabase verisi taşınmadan, değiştirilmeden korunur.
+- Blog/rehber bölümü, blog verileri ve olay bağları; profil, kıyas, aylık bütçe, hedef ve bulut hesabı arayüzleri yeni sayfadan kaldırıldı.
 
 ## Sonraki fazlar
 

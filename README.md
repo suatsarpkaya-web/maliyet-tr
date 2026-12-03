@@ -1,169 +1,75 @@
-# İstanbul Bütçe
+# Maliyet-TR
 
 [![CI](https://github.com/suatsarpkaya-web/istanbul-butce/actions/workflows/ci.yml/badge.svg)](https://github.com/suatsarpkaya-web/istanbul-butce/actions/workflows/ci.yml)
 
-![İstanbul Bütçe banner](assets/istanbul-budget-banner.svg)
-
-İstanbul'da bekâr yaşam maliyetini hesaplamak, gelir ve giderleri takip etmek için tasarlanmış, öncelikle tarayıcıda çalışan bir bütçe hesaplayıcısıdır. Hesap özelliği isteğe bağlıdır; gelir-gider girdileri anlık olarak bütçe özeti, tasarruf oranı ve 12 aylık projeksiyon halinde sunulur.
+Maliyet-TR; inşaat, ev, malzeme, üretim ve benzeri işler için basit bir gelir-gider hesaplayıcısıdır. Kalem adlarını kullanıcı belirler; toplamlar, net fark, otomatik rapor ve grafik giriş sırasında güncellenir.
 
 ## Özellikler
 
-- Gelir ve gider kalemleri ekleme, düzenleme ve silme
-- Kayıtları tarihle birlikte bu tarayıcıda saklama ve sayfa yenilendiğinde geri yükleme
-- Silme onayı ve son silinen kaydı geri alma
-- Profil değişikliğinde mevcut kayıtlar için onay
-- Aya göre gelir ve gider filtreleme, en fazla 120 aylık geçmiş
-- Aylık toplam gider bütçesi, kategori limitleri ve tasarruf hedefleri
-- Özel gelir/gider kategorileri ve başlangıç ayından itibaren tekrarlayan giderler
-- Seçili ayın UTF-8 CSV dışa aktarımı
-- Son 12 ayın gelir-gider grafiği, en yüksek gider kategorisi ve önceki ay karşılaştırması
-- Mevcut düzen, giderleri %10 azaltma ve giderleri %10 artırma varsayımlarıyla 12 aylık birikim senaryoları
-- Standart, yeni mezun, kıdemli uzman ve kira/yemek kısıntısı profilleri
-- Toplam gelir, toplam gider ve net tasarruf/açık özeti
-- Tasarruf oranı ve 12 aylık birikim projeksiyonu
-- Gider kategorilerinin pasta yerine yatay çubuklarla görünümü
-- TÜİK hanehalkı tüketim ağırlıkları ile İstanbul bekâr referans kıyası
-- Farklı gelir ve yaşam senaryolarının karşılaştırılması
-- Bütçe, kira, mutfak ekonomisi ve acil durum fonu rehberleri
-- İsteğe bağlı Supabase hesabı ile e-posta/parola kaydı ve girişi
-- Kullanıcı isteğiyle buluta yedekleme, onaylı geri yükleme ve yedeği silme
-- Yedek kayıtlarına kullanıcı bazlı erişim ve veritabanı RLS politikaları
-- Mobil uyumlu, tamamen tarayıcı tabanlı kullanım
+- Gelir ve gider kalemlerini anında ekleme, düzenleme ve silme
+- En az 5 gelir kalemi desteği; gelir ve gider listelerinde 30 kaleme kadar kullanım
+- Kalem adı ve tutar üzerinden anlık toplam, net fark ve otomatik değerlendirme
+- Gelir ve gider toplamlarını karşılaştıran grafik
+- Kayıtları yalnızca bu tarayıcıya otomatik kaydetme
+- Eski İstanbul Bütçe kayıtlarını yeni hesapla karıştırmayan ayrı kayıt alanı
+- Mobil ve masaüstü ekranlara uyumlu sade arayüz
 
-## Ekran Görüntüsü
+## Çalıştırma
 
-Görsel desteği için özgün proje banner'ı `assets/istanbul-budget-banner.svg` dosyasındadır:
+Derleme veya paket kurulumu gerekmez. Projeyi klonladıktan sonra:
 
-[![İstanbul Bütçe](assets/istanbul-budget-banner.svg)](assets/istanbul-budget-banner.svg)
+```bash
+python -m http.server 4173
+```
 
-## Kurulum ve Çalıştırma
-
-Uygulamayı çalıştırmak için derleme adımı veya runtime paket kurulumu gerekmez.
-
-1. Projeyi klonlayın:
-
-   ```bash
-   git clone https://github.com/kullanici-adiniz/istanbul-butce.git
-   cd istanbul-butce
-   ```
-
-2. Dilediğiniz şekilde çalıştırın:
-
-   ```bash
-   python -m http.server 4173
-   ```
-
-3. Tarayıcıda `http://localhost:4173` adresini açın.
-
-İsteğe bağlı Supabase hesap ve bulut yedeği özellikleri için uygulamayı HTTP üzerinden açın; `file://` adresinde bulut oturum yönlendirmeleri çalışmayabilir. Temel bütçe özellikleri çevrimdışı kullanılabilir; Supabase hesabı ve CDN kütüphaneleri için internet bağlantısı gerekir.
+Tarayıcıda `http://localhost:4173` adresini açın. Grafik için Chart.js CDN bağlantısında internet gerekir; kütüphane yüklenemese bile toplamlar ve rapor çalışır.
 
 ## Kullanım
 
-1. Hazır profillerden birini seçin veya tüm alanları sıfırlayın.
-2. Gelir tablosuna gelir kalemi, kategori ve tutar girin.
-3. Gider tablosuna kira, fatura, ulaşım ve diğer giderleri ekleyin; kayıt tarihini gerektiğinde düzenleyin.
-4. Görüntülenen ayı seçip o ay için gider bütçesi, kategori limitleri ve tasarruf hedefi belirleyin.
-5. İsterseniz özel kategori ekleyin; düzenli giderlerde “Her ay” seçeneğini kullanın.
-6. Özet, kategori payı, kıyas ve aylık geçmişi inceleyin; seçili ayı CSV olarak indirin.
-7. 12 aylık tasarruf projeksiyonunu kullanarak birikim hedefinizi değerlendirin.
-8. İsterseniz hesap panelinden kayıt/giriş yapın. Veriler otomatik gönderilmez; buluta yedekleme, geri yükleme ve silme işlemlerini ayrıca başlatmanız gerekir. Geri yükleme yerel bütçe verisinin üzerine yazacağı için onay ister.
+1. Gelir ve gider alanlarındaki satırlara dilediğiniz kalem adını ve tutarı girin.
+2. Her listenin hemen altındaki ekleme düğmesiyle yeni satır oluşturun.
+3. Toplamları, net farkı ve grafiği otomatik güncellenen rapor bölümünde inceleyin.
 
-## Supabase Bulut Yedeği
+Kalem adları sabit kategorilere bağlı değildir. Örneğin “Daire satışı”, “Beton”, “İşçilik”, “Pasta satışı” veya “Un ve malzeme” yazabilirsiniz.
 
-Uygulama yerel kayıtları varsayılan olarak `localStorage` içinde tutar. Hesaba giriş yapmak bu kayıtları buluta yüklemez. “Buluta yedekle” mevcut bütçe verisinin anlık görüntüsünü, oturum açmış kullanıcıya bağlı tek bir yedek olarak kaydeder; bu özellik cihazlar arası canlı eşitleme değildir. Geri yükleme mevcut yerel bütçe durumunun yerini alır ve ayrıca onay gerektirir.
+## Veri ve gizlilik
 
-Supabase istemci ayarları `assets/js/config/supabaseConfig.js` dosyasındadır. Tarayıcıdaki publishable key herkese açık istemci anahtarıdır; gizli `service_role` anahtarını istemciye veya depoya eklemeyin. `user_budget_data` tablosu kullanıcı kimliğiyle sınırlandırılır ve SELECT/INSERT/UPDATE/DELETE işlemleri Row Level Security (RLS) politikalarıyla korunur. Yeni migration'ı bağlı Supabase projesine uygulamak için Supabase CLI ile `supabase db push --remote --skip-vault` kullanın. E-posta doğrulaması ve yönlendirme adresleri Supabase Dashboard > Authentication ayarlarında yönetilir.
+Yeni hesap, tarayıcıdaki `maliyet-tr-data` alanında saklanır. Hesap açma, bulut eşitlemesi veya otomatik sunucu aktarımı yoktur. Tarayıcı verileri şifreli değildir; aynı tarayıcı profiline erişebilen kişiler kayıtlara erişebilir.
 
-## Canlı Yayın
+Önceki İstanbul Bütçe verileri `istanbul-butce-data` alanında bulunuyorsa yeni arayüz bunları **okumaz, taşımaz veya silmez**. Böylece önceki bütçe kayıtları korunurken yeni hesap temiz başlar.
 
-Proje Vercel, GitHub Pages ve Supabase üzerinde yayınlanmıştır:
+## Canlı yayın
 
-- [İstanbul Bütçe Vercel canlı site](https://istanbul-butce.vercel.app/)
-- [İstanbul Bütçe canlı site](https://suatsarpkaya-web.github.io/istanbul-butce/)
+- [Maliyet-TR — Vercel](https://istanbul-butce.vercel.app/)
+- [Maliyet-TR — GitHub Pages](https://suatsarpkaya-web.github.io/istanbul-butce/)
 - [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/istanbul-butce/index.html)
-- [Supabase site yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
-- [Supabase projesi](https://supabase.com/dashboard/project/qbuigwfbdflkgqeujhhp)
+- [Supabase eski adres yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 
-Vercel ve GitHub Pages statik uygulamayı yayınlar. Supabase site adresi ana Vercel adresine yönlendirme yapar; Supabase bağlantısı yalnızca isteğe bağlı hesap ve bulut yedeği özellikleri için gereklidir.
+GitHub deposu ve Vercel alan adı eski proje adını kullanmaya devam eder. Sitede görünen ürün adı Maliyet-TR'dir.
 
-## Proje Yapısı
+## Proje yapısı
 
 ```text
 .
-├── assets/
-│   ├── js/
-│   │   ├── config/
-│   │   │   └── supabaseConfig.js
-│   │   ├── services/
-│   │   │   ├── monthlyService.js
-│   │   │   ├── reportingService.js
-│   │   │   ├── supabaseService.js
-│   │   │   └── storageService.js
-│   │   └── utils/
-│   │       ├── validators.js
-│   │       └── calculations.js
-│   └── istanbul-budget-banner.svg
-├── docs/
-│   └── technical-analysis.md
-├── supabase/
-│   ├── config.jsonc
-│   └── migrations/
-│       └── 20261202232653_create_user_budget_data.sql
+├── assets/js/services/costStorageService.js
+├── assets/js/utils/calculations.js
 ├── tests/
 │   ├── calculations.test.js
-│   ├── monthlyService.test.js
-│   ├── reportingService.test.js
-│   ├── supabaseService.test.js
-│   ├── storageService.test.js
-│   └── validators.test.js
+│   └── costStorageService.test.js
 ├── index.html
 ├── style.css
 ├── app.js
-├── package.json
-└── README.md
+└── package.json
 ```
 
-## Kullanılan Teknolojiler
-
-- HTML5
-- CSS3 ve Bootstrap 5
-- Vanilla JavaScript
-- Bootstrap Icons
-- Chart.js (grafik raporları için CDN)
-- Supabase JS v2 (isteğe bağlı hesap ve bulut yedeği için CDN)
-- SVG
-- Node.js test runner (birim testleri için)
+Eski İstanbul Bütçe sürümüne ait Supabase ve aylık raporlama kaynakları depoda tarihsel olarak durur; yeni sayfa bunları yüklemez veya kullanmaz.
 
 ## Testler
 
-Hesaplama birim testlerini çalıştırmak için Node.js 18 veya üzeri gereklidir:
+Node.js 18 veya üzeriyle:
 
 ```bash
 npm test
 ```
 
-GitHub Actions, `main` dalına gönderimlerde ve pull request'lerde birim testlerini ve JavaScript sözdizimi kontrollerini çalıştırır.
-
-Mevcut çalışma akışı ve faz notları için [teknik analiz](docs/technical-analysis.md) belgesine bakın.
-
-## Dağıtım
-
-GitHub Pages `main` dalının kök dizininden, Vercel ise bağlı GitHub projesinden yayınlanır. Supabase site adresi, HTML dosyalarını güvenli biçimde işleyebilmek için ana Vercel sitesine yönlendirme yapar. Yönlendirme hedefini değiştirmek gerekirse:
-
-```bash
-supabase functions deploy site --use-api --no-verify-jwt
-```
-
-`.vercelignore`, proje kaynağı olmayan Supabase yapılandırma ve geçici CLI dosyalarının Vercel dağıtımına dahil edilmesini önler.
-
-## Gizlilik ve Veri Kullanımı
-
-Hesaplamalar tarayıcıda yapılır ve bütçe verileri varsayılan olarak bu tarayıcı profilindeki `localStorage` alanında saklanır. Giriş yapmak tek başına veri göndermez; kullanıcı açıkça yedekleme işlemini başlatırsa bütçe anlık görüntüsü doğrudan Supabase'e iletilir. E-posta/parola kimlik doğrulaması Supabase Auth tarafından yürütülür. Bulut yedekleri kullanıcı bazlı RLS ile korunur; `localStorage` şifreli değildir ve aynı tarayıcı profiline erişebilen kişiler yerel verileri görebilir. Paylaşılan cihazlarda dikkatli kullanın.
-
-## Referans Notu
-
-Sunulan TÜİK ve İstanbul yaşam referansları temsili değerlendirme amaçlıdır. Resmî yaşam maliyeti veya kişisel finansal tavsiye yerine geçmez.
-
-## Lisans
-
-Bu proje için kullanacağınız lisans dosyasını ekleyebilirsiniz. Önerilen seçenekler arasında MIT Lisansı veya projeye uygun farklı bir açık kaynak lisansı bulunur.
+GitHub Actions, `main` dalına gönderimlerde ve pull request'lerde testleri ve JavaScript sözdizimi kontrollerini çalıştırır.
