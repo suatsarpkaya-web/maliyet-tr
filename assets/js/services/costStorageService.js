@@ -8,8 +8,12 @@
     }
 }(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
     const STORAGE_KEY = "maliyet-tr-data";
-    const SCHEMA_VERSION = 1;
+    const SCHEMA_VERSION = 2;
     const MAX_ITEMS = 30;
+
+    function isValidMonth(month) {
+        return typeof month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
+    }
 
     function isValidItem(item) {
         return item &&
@@ -20,15 +24,43 @@
             item.amount >= 0;
     }
 
-    function isValidData(data) {
+    function isValidMonthData(monthData) {
+        return monthData &&
+            Array.isArray(monthData.incomeItems) &&
+            monthData.incomeItems.length <= MAX_ITEMS &&
+            monthData.incomeItems.every(isValidItem) &&
+            Array.isArray(monthData.expenseItems) &&
+            monthData.expenseItems.length <= MAX_ITEMS &&
+            monthData.expenseItems.every(isValidItem);
+    }
+
+    function isValidV1Data(data) {
         return data &&
-            data.schemaVersion === SCHEMA_VERSION &&
             Array.isArray(data.incomeItems) &&
             data.incomeItems.length <= MAX_ITEMS &&
             data.incomeItems.every(isValidItem) &&
             Array.isArray(data.expenseItems) &&
             data.expenseItems.length <= MAX_ITEMS &&
             data.expenseItems.every(isValidItem);
+    }
+
+    function isRecord(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function isValidData(data) {
+        return data &&
+            data.schemaVersion === SCHEMA_VERSION &&
+            isValidMonth(data.selectedMonth) &&
+            isRecord(data.months) &&
+            Object.entries(data.months).every(([month, monthData]) =>
+                isValidMonth(month) && isValidMonthData(monthData)
+            );
+    }
+
+    function getCurrentMonth() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     }
 
     function load() {
@@ -46,6 +78,21 @@
             data = JSON.parse(serialized);
         } catch (error) {
             throw new Error("Kayıtlı hesap okunamıyor. Mevcut kayıt değiştirilmedi.");
+        }
+
+        if (data && data.schemaVersion === 1 && isValidV1Data(data)) {
+            const month = getCurrentMonth();
+            return {
+                schemaVersion: SCHEMA_VERSION,
+                selectedMonth: month,
+                months: {
+                    [month]: {
+                        incomeItems: data.incomeItems,
+                        expenseItems: data.expenseItems
+                    }
+                },
+                needsMigration: true
+            };
         }
 
         if (!isValidData(data)) {

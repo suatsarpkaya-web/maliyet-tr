@@ -2,27 +2,36 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const storage = require("../assets/js/services/costStorageService.js");
 
-function createMemoryStorage() {
-    const values = new Map();
+function createMemoryStorage(initialValue = null) {
+    let value = initialValue;
     return {
-        getItem(key) {
-            return values.has(key) ? values.get(key) : null;
+        getItem() {
+            return value;
         },
-        setItem(key, value) {
-            values.set(key, value);
+        setItem(_key, nextValue) {
+            value = nextValue;
         },
-        removeItem(key) {
-            values.delete(key);
+        removeItem() {
+            value = null;
         }
     };
 }
 
-test("saves and restores income and expense rows, including blank draft rows", () => {
+test("saves and restores independent month records", () => {
     global.localStorage = createMemoryStorage();
     const data = {
-        schemaVersion: 1,
-        incomeItems: [{ name: "Satış geliri", amount: 12500.5 }, { name: "", amount: 0 }],
-        expenseItems: [{ name: "Malzeme", amount: 3200 }]
+        schemaVersion: 2,
+        selectedMonth: "2027-01",
+        months: {
+            "2026-12": {
+                incomeItems: [{ name: "Aralık satışı", amount: 12500.5 }, { name: "", amount: 0 }],
+                expenseItems: [{ name: "Malzeme", amount: 3200 }]
+            },
+            "2027-01": {
+                incomeItems: [{ name: "Ocak satışı", amount: 8000 }],
+                expenseItems: [{ name: "İşçilik", amount: 4200 }]
+            }
+        }
     };
 
     storage.save(data);
@@ -32,7 +41,26 @@ test("saves and restores income and expense rows, including blank draft rows", (
     delete global.localStorage;
 });
 
-test("rejects more than 30 rows without overwriting the saved account", () => {
+test("migrates version-one rows into the current month", () => {
+    global.localStorage = createMemoryStorage(JSON.stringify({
+        schemaVersion: 1,
+        incomeItems: [{ name: "Satış", amount: 2500 }],
+        expenseItems: [{ name: "Malzeme", amount: 900 }]
+    }));
+
+    const migrated = storage.load();
+    const currentMonth = new Date();
+    const expectedMonth = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+
+    assert.equal(migrated.schemaVersion, 2);
+    assert.equal(migrated.selectedMonth, expectedMonth);
+    assert.equal(migrated.months[expectedMonth].incomeItems[0].name, "Satış");
+    assert.equal(migrated.months[expectedMonth].expenseItems[0].name, "Malzeme");
+    assert.equal(migrated.needsMigration, true);
+    delete global.localStorage;
+});
+
+test("rejects more than 30 rows in a month without overwriting the saved account", () => {
     let writes = 0;
     global.localStorage = {
         getItem() { return null; },
@@ -41,9 +69,14 @@ test("rejects more than 30 rows without overwriting the saved account", () => {
     };
 
     assert.throws(() => storage.save({
-        schemaVersion: 1,
-        incomeItems: [],
-        expenseItems: Array.from({ length: 31 }, () => ({ name: "Gider", amount: 1 }))
+        schemaVersion: 2,
+        selectedMonth: "2026-12",
+        months: {
+            "2026-12": {
+                incomeItems: [],
+                expenseItems: Array.from({ length: 31 }, () => ({ name: "Gider", amount: 1 }))
+            }
+        }
     }), /en fazla 30 kalem/);
     assert.equal(writes, 0);
     delete global.localStorage;

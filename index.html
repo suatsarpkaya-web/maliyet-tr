@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content="#10251e">
-    <meta name="description" content="İnşaat, ev, üretim ve diğer işler için gelir-gider kalemlerinizi yazın; toplamları ve maliyet raporunu anında görün.">
+    <meta name="description" content="İnşaat, ev, üretim ve diğer işler için gelir-gider kalemlerinizi aya göre hesaplayın; isimli grafik ve raporları anında oluşturun.">
     <link rel="canonical" href="https://istanbul-butce.vercel.app/">
-    <title>Maliyet-TR | Gelir gider ve maliyet hesaplama</title>
+    <title>Maliyet-TR | Aylık gelir gider ve maliyet raporu</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
             <div class="nav-links">
                 <a href="#hesaplama">Hesaplama</a>
                 <a href="#rapor">Rapor</a>
-                <span class="local-badge"><span aria-hidden="true"></span> Bu cihazda kaydedilir</span>
+                <span class="local-badge"><span aria-hidden="true"></span> Veriler bu cihazda</span>
             </div>
         </nav>
     </header>
@@ -29,29 +29,45 @@
         <section class="hero">
             <div class="hero-inner">
                 <div class="hero-copy">
-                    <p class="eyebrow"><span></span> GELİR + GİDER, NET SONUÇ</p>
+                    <p class="eyebrow"><span></span> HER AY, HER KALEM, TEK RAPOR</p>
                     <h1>Her kalemin<br><span>gerçek maliyeti.</span></h1>
-                    <p class="hero-description">İnşaat, ev, malzeme, pasta üretimi ya da aklınızdaki başka bir iş... Gelir ve gider kalemlerinizi ekleyin; toplam ve raporunuz kendiliğinden oluşsun.</p>
+                    <p class="hero-description">İnşaat, ev, malzeme, pasta üretimi ya da aklınızdaki başka bir iş... Ayı seçin, kalemlerinizi ekleyin; isimli grafikleriniz ve raporunuz anında oluşsun.</p>
                     <a class="primary-button" href="#hesaplama">Hesaplamaya başla <span aria-hidden="true">↓</span></a>
                 </div>
                 <aside class="hero-guide" aria-label="Nasıl çalışır">
                     <p class="guide-label">ÜÇ ADIMDA MALİYETİN</p>
-                    <div class="guide-step"><span>01</span><div><strong>Gelirleri yaz</strong><small>Satış, kazanç, tahsilat</small></div></div>
-                    <div class="guide-step"><span>02</span><div><strong>Giderleri ekle</strong><small>Malzeme, kira, işçilik</small></div></div>
-                    <div class="guide-step"><span>03</span><div><strong>Sonucu gör</strong><small>Toplam, fark ve grafik</small></div></div>
-                    <div class="guide-total"><span>Kalem adı sana bağlı</span><strong>Kolayca düzenle</strong></div>
+                    <div class="guide-step"><span>01</span><div><strong>Ayını seç</strong><small>Geçmiş ayları da sonradan doldur</small></div></div>
+                    <div class="guide-step"><span>02</span><div><strong>Kalemleri yaz</strong><small>Gelir ve gider adlarını sen belirle</small></div></div>
+                    <div class="guide-step"><span>03</span><div><strong>Raporunu al</strong><small>Grafik, özet ve dosya çıktısı</small></div></div>
+                    <div class="guide-total"><span>Aylık kayıtların</span><strong>Birbirinden ayrı</strong></div>
                 </aside>
+            </div>
+        </section>
+
+        <section class="month-section section-wrap" aria-labelledby="monthHeading">
+            <div class="month-toolbar">
+                <div>
+                    <p class="eyebrow section-eyebrow">01 / DÖNEMİNİ SEÇ</p>
+                    <h2 id="monthHeading">Hangi ayı hesaplıyorsun?</h2>
+                    <p>Her ayın hesabı ayrı saklanır. Geçmiş bir ayı, örneğin aralık ayını ocakta da düzenleyebilirsin.</p>
+                </div>
+                <div class="month-picker">
+                    <button class="month-arrow" type="button" id="previousMonthBtn" aria-label="Önceki ay">←</button>
+                    <label for="monthPicker">Hesaplanan ay</label>
+                    <input id="monthPicker" type="month" min="2000-01" max="2100-12">
+                    <button class="month-arrow" type="button" id="nextMonthBtn" aria-label="Sonraki ay">→</button>
+                </div>
             </div>
         </section>
 
         <section class="workspace section-wrap" id="hesaplama">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow section-eyebrow">01 / KALEMLERİNİ GİR</p>
-                    <h2>Hesabını oluştur</h2>
+                    <p class="eyebrow section-eyebrow">02 / KALEMLERİNİ GİR</p>
+                    <h2 id="entryHeading">Hesabını oluştur</h2>
                     <p>İstediğin adı ve tutarı yaz. İlk satır hazır; yeni satırları hemen altından ekleyebilirsin.</p>
                 </div>
-                <button class="quiet-button" type="button" id="resetAllBtn">Tümünü temizle</button>
+                <button class="quiet-button" type="button" id="resetMonthBtn">Bu ayı temizle</button>
             </div>
 
             <div id="storageStatus" class="storage-status" role="status" aria-live="polite">Değişikliklerin bu tarayıcıya otomatik kaydedilir.</div>
@@ -73,7 +89,7 @@
                         </table>
                     </div>
                     <button class="add-item-button income-add" type="button" id="addIncomeBtn"><span aria-hidden="true">+</span> Gelir kalemi ekle</button>
-                    <p class="limit-note">En az 5 gelir kalemi; ihtiyaç halinde 30 kaleme kadar.</p>
+                    <p class="limit-note">İlk satır hazır; 30 gelir kalemine kadar ekleyebilirsin.</p>
                 </article>
 
                 <article class="entry-card expense-card">
@@ -92,7 +108,7 @@
                         </table>
                     </div>
                     <button class="add-item-button expense-add" type="button" id="addExpenseBtn"><span aria-hidden="true">+</span> Gider kalemi ekle</button>
-                    <p class="limit-note">Her hesapta 30 gider kalemine kadar ekleyebilirsin.</p>
+                    <p class="limit-note">Her ay için 30 gider kalemine kadar ekleyebilirsin.</p>
                 </article>
             </div>
         </section>
@@ -101,11 +117,11 @@
             <div class="section-wrap">
                 <div class="section-heading report-heading">
                     <div>
-                        <p class="eyebrow section-eyebrow">02 / ANLIK RAPOR</p>
+                        <p class="eyebrow section-eyebrow">03 / AYLIK RAPOR</p>
                         <h2>Sonuç ve maliyet özeti</h2>
-                        <p>Kalemleri değiştirdikçe aşağıdaki toplamlar ve grafik otomatik güncellenir.</p>
+                        <p>Her kalem adı kendi grafiğinde ve rapor dökümünde ayrı görünür.</p>
                     </div>
-                    <span class="live-badge"><span></span> CANLI HESAPLAMA</span>
+                    <span class="live-badge" id="reportMonthLabel">CANLI HESAPLAMA</span>
                 </div>
 
                 <div class="summary-grid">
@@ -126,32 +142,117 @@
                     </article>
                 </div>
 
-                <div class="report-grid">
+                <div class="monthly-assessment" id="monthlyAssessment">
+                    <span class="assessment-icon" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="summary-label">OTOMATİK DEĞERLENDİRME</span>
+                        <p id="reportMessage" aria-live="polite">Kalemleri eklediğinde ayın sonucu burada görünür.</p>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
                     <article class="chart-card">
                         <div class="chart-heading">
                             <div>
-                                <span class="summary-label">GÖRSEL ÖZET</span>
-                                <h3>Gelir ve gider karşılaştırması</h3>
+                                <span class="summary-label">GELİR DAĞILIMI</span>
+                                <h3>Gelir kalemleri</h3>
                             </div>
-                            <span class="chart-unit">Türk lirası · ₺</span>
+                            <span class="chart-unit">₺ / kalem</span>
                         </div>
-                        <div class="chart-wrap">
-                            <canvas id="incomeExpenseChart" role="img" aria-label="Toplam gelir ve toplam gider karşılaştırma grafiği"></canvas>
-                            <p id="chartFallback" class="chart-fallback d-none" role="status">Grafik şu anda yüklenemedi. Toplamlar ve rapor çalışmaya devam ediyor.</p>
+                        <div class="chart-scroll">
+                            <div class="chart-canvas-holder" id="incomeChartHolder"><canvas id="incomeChart" role="img" aria-label="Gelir kalemlerinin isim ve tutar grafiği"></canvas></div>
+                        </div>
+                        <p class="chart-empty d-none" id="incomeChartEmpty">Gelir kalemlerini eklediğinde isimli grafiğin burada oluşur.</p>
+                    </article>
+                    <article class="chart-card">
+                        <div class="chart-heading">
+                            <div>
+                                <span class="summary-label">GİDER DAĞILIMI</span>
+                                <h3>Gider kalemleri</h3>
+                            </div>
+                            <span class="chart-unit">₺ / kalem</span>
+                        </div>
+                        <div class="chart-scroll">
+                            <div class="chart-canvas-holder" id="expenseChartHolder"><canvas id="expenseChart" role="img" aria-label="Gider kalemlerinin isim ve tutar grafiği"></canvas></div>
+                        </div>
+                        <p class="chart-empty d-none" id="expenseChartEmpty">Gider kalemlerini eklediğinde isimli grafiğin burada oluşur.</p>
+                    </article>
+                </div>
+
+                <div class="report-items-grid">
+                    <article class="report-items-card">
+                        <h3>Gelir raporu</h3>
+                        <div class="report-table-wrap">
+                            <table>
+                                <thead><tr><th>Kalem adı</th><th>Tutar</th><th>Pay</th></tr></thead>
+                                <tbody id="reportIncomeRows"></tbody>
+                            </table>
                         </div>
                     </article>
-                    <aside class="report-note" aria-labelledby="reportNoteTitle">
-                        <span class="note-mark" aria-hidden="true">↗</span>
-                        <p class="summary-label">OTOMATİK DEĞERLENDİRME</p>
-                        <h3 id="reportNoteTitle">Raporun hazır</h3>
-                        <p id="reportMessage" aria-live="polite">Gelir ve gider kalemlerini doldurduğunda net sonuç burada görünür.</p>
-                        <div class="report-detail">
-                            <div><span>Girilen gelir kalemi</span><strong id="reportIncomeCount">0</strong></div>
-                            <div><span>Girilen gider kalemi</span><strong id="reportExpenseCount">0</strong></div>
-                            <div><span>Hesaplama</span><strong>Anlık</strong></div>
+                    <article class="report-items-card">
+                        <h3>Gider raporu</h3>
+                        <div class="report-table-wrap">
+                            <table>
+                                <thead><tr><th>Kalem adı</th><th>Tutar</th><th>Pay</th></tr></thead>
+                                <tbody id="reportExpenseRows"></tbody>
+                            </table>
                         </div>
-                    </aside>
+                    </article>
                 </div>
+
+                <article class="annual-card">
+                    <div class="annual-heading">
+                        <span class="summary-label">12 AYLIK GÖRÜNÜM</span>
+                        <h3 id="yearSummaryHeading">Yılın aylık hesapları</h3>
+                        <p>Bir aya dokunarak o ayın kayıtlarına geç.</p>
+                    </div>
+                    <div class="annual-table-wrap">
+                        <table>
+                            <thead><tr><th>Ay</th><th>Gelir</th><th>Gider</th><th>Net fark</th></tr></thead>
+                            <tbody id="annualSummaryRows"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <section class="download-section" aria-labelledby="downloadHeading">
+                    <div class="download-heading">
+                        <div>
+                            <span class="summary-label">RAPORU DIŞA AKTAR</span>
+                            <h3 id="downloadHeading">İndirilebilir raporlar</h3>
+                            <p>Raporu indirmek için hesap açıp giriş yap. Verilerin buluta gönderilmez.</p>
+                        </div>
+                        <div class="download-buttons">
+                            <button type="button" id="downloadMarkdownBtn" disabled>MD indir</button>
+                            <button type="button" id="downloadPdfBtn" disabled>PDF kaydet</button>
+                            <button type="button" id="downloadPngBtn" disabled>PNG indir</button>
+                        </div>
+                    </div>
+                    <p class="download-hint" id="downloadHint" role="status" aria-live="polite">İndirilebilir raporlar için giriş yapman gerekiyor.</p>
+                </section>
+
+                <section class="account-card" aria-labelledby="accountHeading">
+                    <div class="account-copy">
+                        <span class="summary-label">RAPOR HESABI</span>
+                        <h3 id="accountHeading">Hesap oluştur veya giriş yap</h3>
+                        <p>Hesap yalnızca rapor indirmeyi açar. Aylık hesapların bu tarayıcıda kalır; Supabase'e gelir-gider verisi aktarılmaz.</p>
+                    </div>
+                    <form id="authForm" class="auth-form">
+                        <label for="authEmail">E-posta</label>
+                        <input id="authEmail" type="email" autocomplete="email" required>
+                        <label for="authPassword">Şifre</label>
+                        <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+                        <div class="auth-buttons">
+                            <button type="submit" id="signInBtn">Giriş yap</button>
+                            <button type="button" id="signUpBtn">Hesap oluştur</button>
+                        </div>
+                    </form>
+                    <div id="signedInPanel" class="signed-in-panel d-none">
+                        <span>Giriş yapıldı</span>
+                        <strong id="signedInEmail"></strong>
+                        <button type="button" id="signOutBtn">Çıkış yap</button>
+                    </div>
+                    <p class="auth-status" id="authStatus" role="status" aria-live="polite">Kimlik bilgileri Supabase Auth ile doğrulanır; rapor verileri paylaşılmaz.</p>
+                </section>
             </div>
         </section>
     </main>
@@ -159,14 +260,18 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <a class="brand footer-brand" href="#ust"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">Maliyet<span>-TR</span></span></a>
-            <p>Hesaplamaların ve kayıtların bu tarayıcıda kalır. Hesap açma veya buluta yükleme yoktur.</p>
+            <p>Aylık hesapların ve kalemlerin bu tarayıcıda saklanır; giriş yapmak bunları yüklemez.</p>
             <a class="back-to-top" href="#ust">Başa dön ↑</a>
         </div>
     </footer>
 
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+    <script defer src="assets/js/config/supabaseConfig.js"></script>
     <script defer src="assets/js/utils/calculations.js"></script>
     <script defer src="assets/js/services/costStorageService.js"></script>
+    <script defer src="assets/js/services/reportExportService.js"></script>
+    <script defer src="assets/js/services/supabaseService.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>

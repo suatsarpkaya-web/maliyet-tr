@@ -5,25 +5,33 @@
 ```text
 DOMContentLoaded
   -> MaliyetStorage ile yalnızca maliyet-tr-data kaydını oku
-  -> gelir/gider satırlarını çiz ve olayları bağla
-  -> toplamları, net farkı, değerlendirmeyi ve grafiği oluştur
+  -> v1 Maliyet-TR kaydını v2 YYYY-MM ay haritasına taşı
+  -> seçili ayın gelir/gider satırlarını çiz ve olayları bağla
+  -> seçili ayın toplamlarını, isimli grafikleri ve rapor tablolarını oluştur
+  -> seçili yılın 12 aylık özetini oluştur
 
 Kullanıcı girdisi
   -> satırdaki kalem adı/tutarı güncelle
-  -> adlandırılmış kalemlerden toplamları hesapla
-  -> rapor ve grafiği anında yenile
-  -> yeni kayıt alanına kaydet
+  -> seçili ayın yerel kaydını güncelle
+  -> toplamları, ayrı isimli gelir/gider grafiklerini ve raporu yenile
+
+Rapor dışa aktarma
+  -> Supabase Auth oturumunu doğrula (yalnızca indirme izni)
+  -> raporu istemcide Markdown, yazdırılabilir PDF veya PNG olarak üret
+  -> maliyet verisini Supabase'e göndermeden dosyayı indir
 ```
 
 ## Güncel sorumluluklar
 
-- `app.js`: Serbest adlandırılmış gelir/gider satırları, ekleme/silme, otomatik rapor ve grafik.
+- `app.js`: Aylık seçici, 30 satır sınırı, yerel otomatik kayıt, isimli grafikler/raporlar, 12 aylık özet, istemci tarafında dışa aktarma ve yalnızca indirme izni için Auth.
 - `assets/js/utils/calculations.js`: Arayüzden bağımsız toplam hesaplama.
-- `assets/js/services/costStorageService.js`: `maliyet-tr-data` kaydını doğrulayarak okuma, yazma ve temizleme; iki listede en fazla 30 satır.
-- `index.html` ve `style.css`: Maliyet-TR'nin sade ve duyarlı tek sayfalı arayüzü.
-- `tests/calculations.test.js` ve `tests/costStorageService.test.js`: Toplam, kayıt biçimi, kayıt sınırı ve bozuk kayıt davranışı testleri.
+- `assets/js/services/costStorageService.js`: `maliyet-tr-data` kaydını doğrulayarak okuma/yazma; v1'den v2 aylık yapıya geçiş; ay başına gelir ve gider listelerinde en fazla 30 satır.
+- `assets/js/services/reportExportService.js`: Markdown raporu üretimi ve kullanıcı metinlerinin tabloya güvenli aktarımı.
+- `assets/js/services/supabaseService.js`: Supabase Auth oturumu; sayfa yalnızca `signUp`, `signIn`, `signOut`, `getSession` ve `onAuthStateChange` kullanır. Eski yedekleme metotları çağrılmaz.
+- `index.html` ve `style.css`: Maliyet-TR'nin aylık, dışa aktarma ve duyarlı tek sayfalı arayüzü.
+- `tests/`: Hesaplama, aylık depolama/taşıma, rapor üretimi ve önceki sürüm servis testleri.
 
-Önceki İstanbul Bütçe uygulamasının ayrıntıları aşağıdaki faz notlarında tarihsel kayıt olarak korunur. Yeni arayüz eski `istanbul-butce-data` kaydını ve Supabase yedeklerini okumaz, taşımaz veya silmez. Eski arayüzdeki rehber/blog, karşılaştırma, profil, aylık bütçe ve bulut hesabı yeni sayfaya yüklenmez.
+Supabase Auth, gelir-gider verilerini taşımaz ve hesap verisini dışa aktarmaz. Rapor içeriği tarayıcıda üretilir; kullanıcı giriş yapmışsa dosya istemciden indirilir. Önceki İstanbul Bütçe uygulamasının ayrıntıları aşağıdaki faz notlarında tarihsel kayıt olarak korunur. Yeni arayüz eski `istanbul-butce-data` kaydını ve Supabase yedeklerini okumaz, taşımaz veya silmez.
 
 ## Önceki ürünün faz geçmişi
 
@@ -81,13 +89,17 @@ Kullanıcı girdisi
 - Gerçek test hesabıyla giriş, sentetik veri yedekleme, okuma, geri yükleme, yedek silme ve çıkış akışı tarayıcıda denendi. Uzak yedek silindi ve ayrılmış test origin'indeki yerel veri temizlendi. Çıkış sonrası yerel oturumun kaldırıldığı doğrulandı; tarayıcıda global `/logout` isteği `ERR_ABORTED` raporlandığı için sunucu tarafı token iptali ayrıca doğrulanamadı.
 - Vercel üzerinden masaüstü ve 390 px mobil tarayıcı kontrolü yapıldı; Chart.js ve Supabase SDK yüklenir, konsol hatası ve yatay taşma görülmedi. Supabase site adresi Vercel'e bir yönlendirmede ulaşır.
 
-## Maliyet-TR sadeleştirmesi
+## Maliyet-TR aylık hesaplar ve raporlar
 
-- Sayfa İstanbul yaşam maliyeti profilinden genel amaçlı gelir-gider aracına dönüştürüldü. Kullanıcı kalem adını serbestçe belirleyebilir; inşaat, ev veya üretim giderleri için sabit kategori gerekmez.
-- İlk gelir ve gider satırı hazırdır. Ekleme düğmeleri satırların hemen altındadır. Her iki liste 30 kaleme kadar destekler; böylece gelir tarafında istenen en az beş satır da karşılanır.
-- Toplam gelir, toplam gider, net fark, otomatik değerlendirme ve karşılaştırma grafiği her düzenlemede güncellenir.
-- Yeni kayıtlar `maliyet-tr-data` anahtarında saklanır. Önceki `istanbul-butce-data` kaydı ve Supabase verisi taşınmadan, değiştirilmeden korunur.
-- Blog/rehber bölümü, blog verileri ve olay bağları; profil, kıyas, aylık bütçe, hedef ve bulut hesabı arayüzleri yeni sayfadan kaldırıldı.
+- Her ayın gelir/gider listeleri `maliyet-tr-data` içindeki `months` haritasında `YYYY-MM` anahtarıyla ayrılır. Ay seçici ve önceki/sonraki kontrolleri geçmiş dönemleri sonradan düzenlemeye izin verir.
+- V1 Maliyet-TR kayıtları geçerli aya taşınır. Eski İstanbul Bütçe localStorage anahtarı ve Supabase yedek tablosu etkilenmez.
+- Gelir ve gider listeleri ayrı ayrı en fazla 30 kalem destekler; her satırın adı ve tutarı gelir/gider grafiklerinde ve rapor dökümünde görünür. Pay yüzdesi, ait olduğu toplam üzerinden hesaplanır.
+- Seçili takvim yılının tüm 12 ayı gelir, gider ve net farkla gösterilir; aya tıklamak o ayı açar. Boş aylar da listede yer alır.
+- MD raporu `reportExportService.js` ile üretilir; PDF tarayıcı yazdırma arayüzüyle, PNG ise istemci canvas'ında üretilir.
+- Supabase Auth rapor indirme düğmelerini açar; hesap servisinin `saveBackup`, `loadBackup` ve `deleteBackup` metotları kullanılmaz. Maliyet verisi ağ isteğine eklenmez.
+- Testler aylık kayıt ayrımı, v1 taşıma, 30 kalem sınırı, hatalı kayıt koruması ve Markdown kaçışlama/kalem dökümünü kapsar.
+
+Önceki ürünün blog/rehber bölümü, profil, bütçe hedefleri ve bulut yedekleme arayüzleri yeni sayfaya dahil değildir.
 
 ## Sonraki fazlar
 

@@ -2,17 +2,19 @@
 
 [![CI](https://github.com/suatsarpkaya-web/istanbul-butce/actions/workflows/ci.yml/badge.svg)](https://github.com/suatsarpkaya-web/istanbul-butce/actions/workflows/ci.yml)
 
-Maliyet-TR; inşaat, ev, malzeme, üretim ve benzeri işler için basit bir gelir-gider hesaplayıcısıdır. Kalem adlarını kullanıcı belirler; toplamlar, net fark, otomatik rapor ve grafik giriş sırasında güncellenir.
+Maliyet-TR; inşaat, ev, malzeme, üretim ve benzeri işler için esnek bir gelir-gider hesaplayıcısıdır. Kullanıcı gelir ve gider kalemlerinin adını kendisi belirler. Aylık sonuçlar, ayrı kalem grafikleri ve indirilebilir raporlar otomatik oluşturulur.
 
 ## Özellikler
 
-- Gelir ve gider kalemlerini anında ekleme, düzenleme ve silme
-- En az 5 gelir kalemi desteği; gelir ve gider listelerinde 30 kaleme kadar kullanım
-- Kalem adı ve tutar üzerinden anlık toplam, net fark ve otomatik değerlendirme
-- Gelir ve gider toplamlarını karşılaştıran grafik
-- Kayıtları yalnızca bu tarayıcıya otomatik kaydetme
-- Eski İstanbul Bütçe kayıtlarını yeni hesapla karıştırmayan ayrı kayıt alanı
-- Mobil ve masaüstü ekranlara uyumlu sade arayüz
+- Her ay için birbirinden bağımsız gelir ve gider hesapları; geçmiş aylar sonradan düzenlenebilir.
+- Ay başına en fazla 30 gelir ve 30 gider kalemi; ilk satır hazırdır ve ekleme düğmesi listenin hemen altındadır.
+- Gelir ve gider toplamı, net fark ve otomatik değerlendirme anında güncellenir.
+- Gelirler ve giderler adlarıyla ayrı ayrı yatay grafiklerde, tutar ve toplam içindeki paylarıyla rapor tablolarında gösterilir.
+- Seçilen yılın 12 aylık gelir, gider ve net fark özeti; satıra tıklayarak aya geçiş.
+- Giriş yapmış kullanıcılar için Markdown (`.md`), PDF (tarayıcı yazdır penceresi) ve PNG rapor indirme.
+- Aylık maliyet verileri yalnızca bu tarayıcıda saklanır; Supabase yalnızca hesap doğrulaması için kullanılır.
+- Eski İstanbul Bütçe kaydı ve Supabase yedekleri yeni uygulama tarafından okunmaz, taşınmaz veya silinmez.
+- Duyarlı masaüstü ve mobil arayüz.
 
 ## Çalıştırma
 
@@ -22,21 +24,22 @@ Derleme veya paket kurulumu gerekmez. Projeyi klonladıktan sonra:
 python -m http.server 4173
 ```
 
-Tarayıcıda `http://localhost:4173` adresini açın. Grafik için Chart.js CDN bağlantısında internet gerekir; kütüphane yüklenemese bile toplamlar ve rapor çalışır.
+Tarayıcıda `http://localhost:4173` adresini açın. Grafik için Chart.js CDN bağlantısında internet gerekir; kütüphane yüklenemese bile toplamlar ve rapor tabloları çalışır. Rapor indirme hesabı için Supabase bağlantı ayarları ve internet gerekir.
 
 ## Kullanım
 
-1. Gelir ve gider alanlarındaki satırlara dilediğiniz kalem adını ve tutarı girin.
-2. Her listenin hemen altındaki ekleme düğmesiyle yeni satır oluşturun.
-3. Toplamları, net farkı ve grafiği otomatik güncellenen rapor bölümünde inceleyin.
+1. Ay seçicisinden hesaplamak istediğiniz ayı seçin. Geçmiş ayların kayıtları ayrı saklanır.
+2. Gelir ve gider satırlarına kalem adını ve tutarı girin; listenin hemen altındaki düğmeyle yeni satır ekleyin.
+3. Rapor bölümünde toplamları, ayrı isimli grafikleri, kalemlerin payını ve 12 aylık özeti inceleyin.
+4. MD, PDF veya PNG indirmek için hesap oluşturup giriş yapın. PDF için yazdır penceresinde **PDF olarak kaydet** seçeneğini kullanın.
 
 Kalem adları sabit kategorilere bağlı değildir. Örneğin “Daire satışı”, “Beton”, “İşçilik”, “Pasta satışı” veya “Un ve malzeme” yazabilirsiniz.
 
 ## Veri ve gizlilik
 
-Yeni hesap, tarayıcıdaki `maliyet-tr-data` alanında saklanır. Hesap açma, bulut eşitlemesi veya otomatik sunucu aktarımı yoktur. Tarayıcı verileri şifreli değildir; aynı tarayıcı profiline erişebilen kişiler kayıtlara erişebilir.
+Yeni hesap, tarayıcıdaki `maliyet-tr-data` alanında `YYYY-MM` ay anahtarlarıyla saklanır. Önceki sürümün Maliyet-TR kayıtları açılışta geçerli aya taşınır. İstanbul Bütçe'ye ait `istanbul-butce-data` alanı ve varsa eski Supabase yedekleri korunur; bu uygulama bunları kullanmaz.
 
-Önceki İstanbul Bütçe verileri `istanbul-butce-data` alanında bulunuyorsa yeni arayüz bunları **okumaz, taşımaz veya silmez**. Böylece önceki bütçe kayıtları korunurken yeni hesap temiz başlar.
+Hesap oluşturma/giriş Supabase Auth ile yapılır ve yalnızca rapor indirme özelliğini açar. Gelir-gider verileri Supabase'e, uygulama sunucusuna veya hesap servisine gönderilmez; giriş yapmak eşitleme ya da yedekleme başlatmaz. Raporlar tarayıcıda oluşturulur. Tarayıcı verileri şifreli değildir; aynı tarayıcı profiline erişebilen kişiler kayıtlara erişebilir. Cihaz veya tarayıcı değiştirildiğinde yerel hesaplar kendiliğinden taşınmaz.
 
 ## Canlı yayın
 
@@ -51,18 +54,20 @@ GitHub deposu ve Vercel alan adı eski proje adını kullanmaya devam eder. Site
 
 ```text
 .
-├── assets/js/services/costStorageService.js
+├── assets/js/config/supabaseConfig.js
+├── assets/js/services/
+│   ├── costStorageService.js
+│   ├── reportExportService.js
+│   └── supabaseService.js
 ├── assets/js/utils/calculations.js
 ├── tests/
-│   ├── calculations.test.js
-│   └── costStorageService.test.js
 ├── index.html
 ├── style.css
 ├── app.js
 └── package.json
 ```
 
-Eski İstanbul Bütçe sürümüne ait Supabase ve aylık raporlama kaynakları depoda tarihsel olarak durur; yeni sayfa bunları yüklemez veya kullanmaz.
+Mevcut sayfa `supabaseService.js` içindeki Auth işlemlerini kullanır; geçmiş sürümden kalan bulut yedekleme metotlarını çağırmaz.
 
 ## Testler
 
@@ -72,4 +77,4 @@ Node.js 18 veya üzeriyle:
 npm test
 ```
 
-GitHub Actions, `main` dalına gönderimlerde ve pull request'lerde testleri ve JavaScript sözdizimi kontrollerini çalıştırır.
+GitHub Actions, `main` dalına gönderimlerde ve pull request'lerde birim testlerini ve JavaScript sözdizimi kontrollerini çalıştırır.
