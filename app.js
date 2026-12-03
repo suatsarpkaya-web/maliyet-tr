@@ -2,13 +2,19 @@
 
 const MAX_ITEMS = window.MaliyetStorage.MAX_ITEMS;
 const MAX_AMOUNT = 999999999999999;
+const MIN_MONTH_YEAR = 2000;
+const MAX_MONTH_YEAR = 2100;
+const MONTH_NAMES = Array.from({ length: 12 }, (_unused, index) =>
+    new Intl.DateTimeFormat("tr-TR", { month: "long", timeZone: "UTC" })
+        .format(new Date(Date.UTC(2020, index, 1)))
+);
 const createEmptyItem = () => ({ name: "", amount: 0 });
 const getCurrentMonth = () => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 };
 const isValidMonth = month => /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
-    Number(month.slice(0, 4)) >= 2000 && Number(month.slice(0, 4)) <= 2100;
+    Number(month.slice(0, 4)) >= MIN_MONTH_YEAR && Number(month.slice(0, 4)) <= MAX_MONTH_YEAR;
 const formatMoney = value => new Intl.NumberFormat("tr-TR", {
     style: "currency",
     currency: "TRY",
@@ -141,11 +147,43 @@ function formatMonth(month) {
     }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
 }
 
-function formatMonthName(year, monthNumber) {
-    return new Intl.DateTimeFormat("tr-TR", {
-        month: "long",
-        timeZone: "UTC"
-    }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
+function formatMonthName(monthNumber) {
+    return MONTH_NAMES[monthNumber - 1];
+}
+
+function initializeMonthPicker() {
+    const monthOptions = document.getElementById("monthOptions");
+    MONTH_NAMES.forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        monthOptions.appendChild(option);
+    });
+
+    const yearOptions = document.getElementById("yearOptions");
+    for (let year = MIN_MONTH_YEAR; year <= MAX_MONTH_YEAR; year += 1) {
+        const option = document.createElement("option");
+        option.value = String(year);
+        yearOptions.appendChild(option);
+    }
+}
+
+function syncMonthPicker() {
+    const [year, month] = selectedMonth.split("-").map(Number);
+    document.getElementById("monthNamePicker").value = formatMonthName(month);
+    document.getElementById("yearPicker").value = String(year);
+}
+
+function commitMonthPicker() {
+    const monthName = document.getElementById("monthNamePicker").value.trim().toLocaleLowerCase("tr-TR");
+    const year = document.getElementById("yearPicker").value.trim();
+    const monthNumber = MONTH_NAMES.findIndex(name => name.toLocaleLowerCase("tr-TR") === monthName) + 1;
+
+    if (!monthNumber || !/^\d{4}$/.test(year)) {
+        showStorageStatus("Ay adını ve dört haneli yılı girin veya listeden seçin.", true);
+        return;
+    }
+
+    switchMonth(`${year}-${String(monthNumber).padStart(2, "0")}`);
 }
 
 function renderYearSummary() {
@@ -161,7 +199,7 @@ function renderYearSummary() {
             : '<td class="empty-month">—</td><td class="empty-month">—</td><td class="empty-month">—</td>';
 
         return `<tr${selected}>
-            <th scope="row"><button class="month-link" type="button" data-month="${month}" aria-label="${escapeHtml(formatMonth(month))} ayını aç">${escapeHtml(formatMonthName(year, index + 1))}</button></th>
+            <th scope="row"><button class="month-link" type="button" data-month="${month}" aria-label="${escapeHtml(formatMonth(month))} ayını aç">${escapeHtml(formatMonthName(index + 1))}</button></th>
             ${values}
         </tr>`;
     }).join("");
@@ -281,7 +319,7 @@ function updateReport() {
     const { incomeItems: incomes, expenseItems: expenses, totals } = summary;
     const hasEntries = summary.hasEntries;
 
-    document.getElementById("monthPicker").value = selectedMonth;
+    syncMonthPicker();
     document.getElementById("entryHeading").textContent = `${formatMonth(selectedMonth)} hesabı`;
     document.getElementById("reportMonthLabel").textContent = formatMonth(selectedMonth);
     document.getElementById("totalIncome").textContent = formatMoney(totals.income);
@@ -369,11 +407,14 @@ function bindList(type) {
 
 function switchMonth(month) {
     if (!isValidMonth(month)) {
-        document.getElementById("monthPicker").value = selectedMonth;
+        syncMonthPicker();
         showStorageStatus("Geçerli bir ay seçin.", true);
         return;
     }
-    if (month === selectedMonth) return;
+    if (month === selectedMonth) {
+        syncMonthPicker();
+        return;
+    }
 
     persistState();
     selectedMonth = month;
@@ -600,7 +641,13 @@ function bindEvents() {
     document.getElementById("addIncomeBtn").addEventListener("click", () => addItem("income"));
     document.getElementById("addExpenseBtn").addEventListener("click", () => addItem("expense"));
     document.getElementById("resetMonthBtn").addEventListener("click", resetMonth);
-    document.getElementById("monthPicker").addEventListener("change", event => switchMonth(event.target.value));
+    ["monthNamePicker", "yearPicker"].forEach(id => {
+        const picker = document.getElementById(id);
+        picker.addEventListener("change", commitMonthPicker);
+        picker.addEventListener("keydown", event => {
+            if (event.key === "Enter") window.setTimeout(commitMonthPicker, 0);
+        });
+    });
     document.getElementById("previousMonthBtn").addEventListener("click", () => moveMonth(-1));
     document.getElementById("nextMonthBtn").addEventListener("click", () => moveMonth(1));
     document.getElementById("annualSummaryRows").addEventListener("click", event => {
@@ -632,6 +679,7 @@ function initializeApp() {
         showStorageStatus(`${error.message} Eski İstanbul Bütçe kayıtları korunuyor.`, true);
     }
 
+    initializeMonthPicker();
     renderRows("income");
     renderRows("expense");
     bindEvents();

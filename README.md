@@ -28,7 +28,7 @@ Tarayıcıda `http://localhost:4173` adresini açın. Grafik için Chart.js CDN 
 
 ## Kullanım
 
-1. Ay seçicisinden hesaplamak istediğiniz ayı seçin. Geçmiş ayların kayıtları ayrı saklanır.
+1. Ay ve yıl alanlarına yazarak veya açılır listelerden seçerek dönemi belirleyin. Geçmiş ayların kayıtları ayrı saklanır.
 2. Gelir ve gider satırlarına kalem adını ve tutarı girin; listenin hemen altındaki düğmeyle yeni satır ekleyin.
 3. Rapor bölümünde toplamları, ayrı isimli grafikleri, kalemlerin payını ve 12 aylık özeti inceleyin.
 4. MD veya PNG raporunu doğrudan indirin. PDF için yazdır penceresinde **PDF olarak kaydet** seçeneğini kullanın. Hesap açma veya giriş yapma gerekmez.

@@ -53,8 +53,13 @@
                 </div>
                 <div class="month-picker">
                     <button class="month-arrow" type="button" id="previousMonthBtn" aria-label="Önceki ay">←</button>
-                    <label for="monthPicker">Hesaplanan ay</label>
-                    <input id="monthPicker" type="month" min="2000-01" max="2100-12">
+                    <label for="monthNamePicker">Hesaplanan ay</label>
+                    <div class="month-picker-fields">
+                        <input id="monthNamePicker" type="text" list="monthOptions" placeholder="Ay" autocomplete="off" aria-label="Ay">
+                        <datalist id="monthOptions"></datalist>
+                        <input id="yearPicker" type="text" list="yearOptions" placeholder="Yıl" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="Yıl">
+                        <datalist id="yearOptions"></datalist>
+                    </div>
                     <button class="month-arrow" type="button" id="nextMonthBtn" aria-label="Sonraki ay">→</button>
                 </div>
             </div>
