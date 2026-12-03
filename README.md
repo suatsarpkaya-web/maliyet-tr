@@ -43,12 +43,12 @@ Hesap oluşturma, giriş, e-posta veya şifre adımı yoktur. Gelir-gider verile
 
 ## Canlı yayın
 
-- [Maliyet-TR — Vercel](https://istanbul-butce.vercel.app/)
+- [Maliyet-TR — Vercel](https://maliyet-tr.vercel.app/)
 - [Maliyet-TR — GitHub Pages](https://suatsarpkaya-web.github.io/maliyet-tr/)
 - [GitHub Pages doğrudan giriş](https://suatsarpkaya-web.github.io/maliyet-tr/index.html)
 - [Supabase eski adres yönlendirmesi](https://qbuigwfbdflkgqeujhhp.supabase.co/functions/v1/site)
 
-GitHub deposu `suatsarpkaya-web/maliyet-tr` olarak adlandırılmıştır. Vercel'in mevcut proje adresi `istanbul-butce.vercel.app` olarak kalır.
+GitHub deposu ve Vercel projesi `maliyet-tr` olarak adlandırılmıştır.
 
 ## Proje yapısı
 

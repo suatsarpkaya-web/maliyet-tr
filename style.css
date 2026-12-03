@@ -698,10 +698,24 @@ tbody tr:last-child td { border-bottom: 0; }
 .download-hint { margin: 10px 0 0; color: #8a968e; font-size: 10px; }
 
 .site-footer { background: #10251e; color: #d8e3db; }
-.footer-inner { min-height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.footer-inner {
+    min-height: 86px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding-block: 12px;
+}
+.footer-brand { justify-self: start; }
 .footer-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 16px; }
 .footer-brand .brand-name { font-size: 16px; }
+.footer-meta { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.footer-credit { margin: 0; color: #e4ece6; font-size: 12px; font-weight: 650; }
+.footer-contact { color: #a9d8b8; font-size: 11px; text-decoration: none; }
+.footer-contact:hover { color: #fff; text-decoration: underline; }
+.footer-location { color: #aab8af; font-size: 10px; letter-spacing: .04em; }
 .back-to-top { color: #d8e3db; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.back-to-top { justify-self: end; }
 
 .visually-hidden {
     position: absolute;
@@ -762,7 +776,15 @@ tbody tr:last-child td { border-bottom: 0; }
     .download-heading { align-items: flex-start; flex-direction: column; }
     .download-buttons { width: 100%; }
     .download-buttons button { flex: 1; padding: 0 7px; }
-    .footer-inner { min-height: 76px; flex-wrap: wrap; justify-content: space-between; }
+    .month-picker-popover { left: 0; right: auto; width: min(320px, calc(100vw - 48px)); }
+    .footer-inner {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px 10px;
+        padding-block: 16px;
+    }
+    .footer-meta { grid-column: 1 / -1; grid-row: 2; justify-items: start; text-align: left; }
+    .back-to-top { grid-column: 2; grid-row: 1; }
 }
 
 @media (max-width: 380px) {
